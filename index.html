@@ -19,6 +19,11 @@
       name="description"
       content="Free LEGO roller coaster designer. Lay out track from 10261, 10303 and the City coaster sets, check it joins up, watch the train ride it, then get the parts list and a file for BrickLink Studio."
     />
+    <!-- Styles in the head, so the page is styled from its first paint; the two text fonts are fetched
+         straight away rather than once the styles have been read. -->
+    <link rel="stylesheet" href="/src/landing/landing.css" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2" />
     <link rel="preload" as="image" href="/hero.jpg" fetchpriority="high" />
     <!-- Link previews (Open Graph, and X/Twitter cards). Image URLs must be absolute: change the domain here if it moves. -->
     <link rel="canonical" href="https://coasterbrickbuilder.themeparkatlas.app/" />

@@ -1,8 +1,6 @@
-// The landing page's only script: fonts and styles, the "carry on" card for a layout saved in this
-// browser, and the hero video, which takes over from the still image once it's playing.
-import '@fontsource-variable/dm-sans';
-import '@fontsource-variable/playfair-display';
-import './landing.css';
+// The landing page's only script: the "carry on" card for a layout saved in this browser, and the
+// hero video, which takes over from the still image once it's playing. The styles and fonts are
+// linked from index.html, so the page never shows unstyled while this loads.
 
 // Same keys as the editor (src/store.ts, src/engine/gallery.ts).
 const LAYOUT_KEY = 'brick-coaster-lab:layout';
