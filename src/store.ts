@@ -46,8 +46,8 @@ interface EditorState {
   rideAlong: boolean;
   setRideAlong: (on: boolean) => void;
   /** From the front seat or following behind. */
-  rideView: 'front' | 'chase' | 'orbit';
-  setRideView: (v: 'front' | 'chase' | 'orbit') => void;
+  rideView: 'front' | 'facing' | 'chase' | 'orbit';
+  setRideView: (v: 'front' | 'facing' | 'chase' | 'orbit') => void;
   /** Track coloured by how fast the train goes. */
   trackColours: 'off' | 'speed' | 'g';
   setTrackColours: (mode: 'off' | 'speed' | 'g') => void;

@@ -101,6 +101,13 @@ export function RideHud() {
         <button aria-pressed={rideView === "front"} onClick={() => setRideView("front")}>
           Front seat
         </button>
+        <button
+          aria-pressed={rideView === "facing"}
+          onClick={() => setRideView("facing")}
+          title="From just in front of the train, looking back at the riders"
+        >
+          Head-on
+        </button>
         <button aria-pressed={rideView === "chase"} onClick={() => setRideView("chase")}>
           Follow
         </button>

@@ -982,7 +982,16 @@ function Train({ sim, closed, models, style, elevators }: TrainProps) {
       }
       return;
     }
-    if (rideView === 'chase') {
+    if (rideView === 'facing') {
+      // Head-on: a camera held out in front of the front car, a little above it, looking back at
+      // the rider and the train behind, like an on-ride photo. It's fixed to the car, so it tips
+      // with it over hills and round loops.
+      const f = new THREE.Vector3(...fwd).normalize();
+      const base = toV(p);
+      eye = base.clone().add(f.clone().multiplyScalar(240 * S)).add(upV.clone().multiplyScalar((lift + 100) * S));
+      target = base.clone().add(f.clone().multiplyScalar(-60 * S)).add(upV.clone().multiplyScalar((lift + 40) * S));
+      camUp = upV;
+    } else if (rideView === 'chase') {
       // Behind and above the last car, looking at the middle of the train.
       const tp = tailCar.p;
       const tf = tailCar.fwd;
