@@ -112,4 +112,6 @@ Keep `docs/instructions/` (the LEGO building instructions and the Studio models)
 
 `netlify.toml` builds the app as a static site, and `.github/workflows/ci.yml` runs lint, tests and the build on each push.
 
+Link previews: `index.html` has Open Graph and X/Twitter tags pointing at `https://coasterbrickbuilder.themeparkatlas.app/`, with the card in `public/og-image.jpg` (1200 × 630). If the domain changes, change it in those tags (preview images need a full URL). To remake the card after the look changes, serve a build (`npm run build && npx vite preview --port 4173`) and run `python3 scripts/make_og_image.py`; its layout is `scripts/og/card.html`.
+
 LEGO® is a trademark of the LEGO Group, which does not sponsor, authorise or endorse this project.
