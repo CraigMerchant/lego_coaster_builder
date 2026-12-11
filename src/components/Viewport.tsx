@@ -459,11 +459,26 @@ function material(hex: string): THREE.MeshStandardMaterial {
 }
 const edgeMaterial = new THREE.LineBasicMaterial({ color: '#1B2A34', transparent: true, opacity: 0.35 });
 
-function PartModel({ model, matrix, main }: { model: Model; matrix: THREE.Matrix4; main?: string }) {
+function PartModel({
+  model,
+  matrix,
+  main,
+  recolour,
+}: {
+  model: Model;
+  matrix: THREE.Matrix4;
+  main?: string;
+  /** Colours to swap, from the model's own colour to another. */
+  recolour?: Record<string, string>;
+}) {
   return (
     <group matrixAutoUpdate={false} matrix={matrix}>
       {model.groups.map((g, i) => (
-        <mesh key={i} geometry={g.geometry} material={material(g.colour === 'main' ? (main ?? '#8A928D') : g.colour)} />
+        <mesh
+          key={i}
+          geometry={g.geometry}
+          material={material(g.colour === 'main' ? (main ?? '#8A928D') : (recolour?.[g.colour] ?? g.colour))}
+        />
       ))}
       {model.edges && <lineSegments geometry={model.edges} material={edgeMaterial} />}
     </group>
@@ -957,7 +972,10 @@ function Train({ sim, closed, models, style, elevators }: TrainProps) {
           )}
           {/* A rider in the front seat (you are them in the front-seat view). */}
           {real && k === 0 && models!['rider'] && !(riding && rideView === 'front') && (
-            <PartModel model={models!['rider']} matrix={RIDER_OFFSET[style.cars[0]] ?? IDENTITY4} />
+            <group matrixAutoUpdate={false} matrix={RIDER_OFFSET[style.cars[0]] ?? IDENTITY4}>
+              <PartModel model={models!['rider']} matrix={IDENTITY4} recolour={RIDER_SHIRT} />
+              <RiderLogo />
+            </group>
           )}
         </group>
       ))}
@@ -966,6 +984,34 @@ function Train({ sim, closed, models, style, elevators }: TrainProps) {
 }
 
 const IDENTITY4 = new THREE.Matrix4();
+
+/** The rider's top (bright pink in the set) in the ThemePark Atlas off-white, sleeves and all. */
+const RIDER_SHIRT: Record<string, string> = { '#E4ADC8': '#F5F4EE' };
+
+/** The ThemePark Atlas logo, printed on the front of the rider's torso like a T-shirt logo. */
+const riderLogo = (() => {
+  const texture = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}atlas-logo.svg`);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  const material = new THREE.MeshStandardMaterial({
+    map: texture,
+    transparent: true,
+    roughness: 0.6,
+    // Drawn just in front of the torso; the offset keeps it from flickering against it.
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    depthWrite: false,
+  });
+  // 13 LDU across, facing forward (+x in the car's frame).
+  const geometry = new THREE.PlaneGeometry(13 * S, 13 * S);
+  geometry.rotateY(Math.PI / 2);
+  return { material, geometry };
+})();
+
+/** In the rider model's frame (scene units): the torso's front face is at x = -8 LDU, chest height 41. */
+function RiderLogo() {
+  return <mesh geometry={riderLogo.geometry} material={riderLogo.material} position={[-7.7 * S, 41 * S, 0]} />;
+}
 /** The rider model sits in a 10303 car; nudges for the other cars' seats (scene units). */
 const RIDER_OFFSET: Record<string, THREE.Matrix4> = {};
 

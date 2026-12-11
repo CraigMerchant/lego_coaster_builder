@@ -13,12 +13,15 @@ export const WHEEL_SIDE = 72;
 
 /** Technic chain (3711): one link every 16 LDU. */
 export const CHAIN_PITCH = 16;
-/** Half a chain link's depth (3711 is 10 LDU deep): its pins ride this far above a tie it lies on. */
-export const LINK_HALF = 5;
+/** Half a chain link's depth (3711 is 10 LDU deep), plus a hair: its pins ride this far above a
+ * tie it lies on, so the link sits on the tie instead of sharing its top face. */
+export const LINK_HALF = 6;
 /** Chain radius round the 16-tooth gear (94925) at each end of a lift. */
 export const SPROCKET_R = 20;
-/** The gears sit under the track, their tops just below the cross ties (8 LDU below the joint line). */
+/** The gears sit under the gaps at the ends of the lift, their tops just below the cross ties. */
 export const GEAR_DEPTH = 32;
+/** Spacing of the points along a chain's wrap round a gear, radians. */
+const ARC_STEP = 0.08;
 
 export interface WheelPlacement {
   /** Tyre centre (app coordinates, LDU). */
@@ -145,68 +148,103 @@ export function chainLoops(computed: ComputedLayout): ChainLoop[] {
     const lastTies = tiesOf(last);
     const footGap = at(first, firstTies[0][0] / 2);
     const topGap = at(last, (lastTies[lastTies.length - 1][0] + 1) / 2);
-    // Top run: up through the foot gap, then lying on each cross tie in turn (straight between
-    // them, as a chain pulled up the lift would), to the top gap.
-    push(off(footGap.p, footGap.up, firstTies[0][1] + LINK_HALF), footGap.fwd, footGap.up);
+    // Top run: lying on each cross tie in turn (straight between them, as a chain pulled up the
+    // lift would).
     for (const i of r)
       for (const [t, h] of tiesOf(i)) {
         const q = at(i, t);
         push(off(q.p, q.up, h + LINK_HALF), q.fwd, q.up);
       }
-    push(off(topGap.p, topGap.up, lastTies[lastTies.length - 1][1] + LINK_HALF), topGap.fwd, topGap.up);
-    // At the top: straight down through the gap to a gear under the track, round its far side to
-    // its bottom, then back down the lift underneath.
-    const gear = (g: { p: Vec3; up: Vec3; fwd: Vec3 }, behind: number) => ({
-      centre: off(off(g.p, g.up, -GEAR_DEPTH), g.fwd, behind * SPROCKET_R),
+    // At each end the chain comes off the last tie it lies on in a straight line, tangent to a gear
+    // under the gap, and wraps round the gear's far side to its bottom, where the return run starts
+    // underneath the track. At the foot the same in reverse. Both wraps go clockwise seen from +side
+    // (forward to the right, up at the top).
+    const gear = (g: { p: Vec3; up: Vec3; fwd: Vec3 }) => ({
+      centre: off(g.p, g.up, -GEAR_DEPTH),
       fwd: g.fwd,
       up: g.up,
       side: normalize(cross(g.fwd, g.up)),
     });
-    const top = gear(topGap, -1);
-    const bottom = gear(footGap, 1);
-    const arc = (g: ReturnType<typeof gear>, from: number, to: number) => {
-      for (let j = 0; j <= 8; j++) {
-        const a = from + ((to - from) * j) / 8;
-        push(off(off(g.centre, g.fwd, SPROCKET_R * Math.cos(a)), g.up, SPROCKET_R * Math.sin(a)), g.fwd, g.up);
-      }
+    const top = gear(topGap);
+    const bottom = gear(footGap);
+    type Gear = ReturnType<typeof gear>;
+    const onGear = (g: Gear, a: number): Vec3 => off(off(g.centre, g.fwd, SPROCKET_R * Math.cos(a)), g.up, SPROCKET_R * Math.sin(a));
+    const inPlane = (g: Gear, q: Vec3) => {
+      const d = sub(q, g.centre);
+      return [d[0] * g.fwd[0] + d[1] * g.fwd[1] + d[2] * g.fwd[2], d[0] * g.up[0] + d[1] * g.up[1] + d[2] * g.up[2]];
     };
-    arc(top, 0, -Math.PI / 2);
-    // Return run, under the track, following the centreline back down.
+    /** The angle where a straight chain to (or from) q meets the gear going clockwise. */
+    const tangent = (g: Gear, q: Vec3, arriving: boolean) => {
+      const [x, y] = inPlane(g, q);
+      const dist = Math.max(SPROCKET_R + 1e-6, Math.hypot(x, y));
+      const alpha = Math.atan2(y, x);
+      const beta = Math.acos(SPROCKET_R / dist);
+      // Clockwise travel at angle a heads along (sin a, -cos a). Arriving from q, that must point
+      // away from q; leaving towards q, towards it.
+      for (const a of [alpha + beta, alpha - beta]) {
+        const tx = SPROCKET_R * Math.cos(a) - x;
+        const ty = SPROCKET_R * Math.sin(a) - y;
+        const along = tx * Math.sin(a) - ty * Math.cos(a);
+        if (arriving ? along > 0 : along < 0) return a;
+      }
+      return alpha;
+    };
+    const wrap = (g: Gear, from: number, to: number) => {
+      // Clockwise: the angle only goes down.
+      while (to > from) to -= 2 * Math.PI;
+      const n = Math.max(1, Math.ceil((from - to) / ARC_STEP));
+      for (let j = 0; j <= n; j++) push(onGear(g, from + ((to - from) * j) / n), g.fwd, g.up);
+    };
+    wrap(top, tangent(top, pts[pts.length - 1], true), -Math.PI / 2);
+    // Return run, under the track, following the centreline back down between the two gears.
     const under = -(GEAR_DEPTH + SPROCKET_R);
     const back: { p: Vec3; up: Vec3; fwd: Vec3 }[] = [];
     for (const i of r) ps[i].points.forEach((_, k, arr) => back.push(at(i, k / (arr.length - 1))));
     const along = (q: Vec3, g: Vec3, f: Vec3) => (q[0] - g[0]) * f[0] + (q[1] - g[1]) * f[1] + (q[2] - g[2]) * f[2];
     for (let k = back.length - 1; k >= 0; k--) {
       const q = back[k];
-      // Only between the two gears.
-      if (along(q.p, top.centre, top.fwd) >= 0 || along(q.p, bottom.centre, bottom.fwd) <= 0) continue;
+      if (along(q.p, top.centre, top.fwd) >= -2 || along(q.p, bottom.centre, bottom.fwd) <= 2) continue;
       push(off(q.p, q.up, under), q.fwd, q.up);
     }
-    // At the foot: round the bottom gear's underside and near side, and up through the first gap.
-    arc(bottom, -Math.PI / 2, -Math.PI);
+    // At the foot: round the bottom gear's underside and back, then straight up to the first tie.
+    wrap(bottom, -Math.PI / 2, tangent(bottom, pts[0], false));
     const cum = [0];
     for (let k = 1; k <= pts.length; k++) cum.push(cum[k - 1] + Math.hypot(...sub(pts[k % pts.length], pts[k - 1])));
     return { pts, sides, cum, length: cum[cum.length - 1], gears: [top, bottom] };
   });
 }
 
-/** Link positions round a chain loop: origin, direction of travel and the link's side axis. */
+/** Link positions round a chain loop: the link's rear pin, the direction to its front pin (one pitch
+ * further round the loop, so links cut corners as a real chain does) and the link's side axis. */
 export function chainLinks(loop: ChainLoop, shift = 0, count = Math.max(1, Math.round(loop.length / CHAIN_PITCH))) {
-  const out: { p: Vec3; dir: Vec3; side: Vec3 }[] = [];
-  let k = 0;
-  for (let i = 0; i < count; i++) {
-    const d = ((((i * loop.length) / count + shift) % loop.length) + loop.length) % loop.length;
-    while (k > 0 && loop.cum[k] > d) k--;
-    while (k < loop.pts.length - 1 && loop.cum[k + 1] < d) k++;
+  const n = loop.pts.length;
+  const L = loop.length;
+  const pitch = L / count;
+  const find = (d: number) => {
+    // Largest k with cum[k] <= d.
+    let lo = 0;
+    let hi = n - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (loop.cum[mid] <= d) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo;
+  };
+  const pointAt = (d: number): { p: Vec3; k: number } => {
+    d = ((d % L) + L) % L;
+    const k = find(d);
     const a = loop.pts[k];
-    const b = loop.pts[(k + 1) % loop.pts.length];
-    const seg = loop.cum[k + 1] - loop.cum[k] || 1;
-    const t = (d - loop.cum[k]) / seg;
-    out.push({
-      p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t],
-      dir: normalize(sub(b, a)),
-      side: loop.sides[k],
-    });
+    const b = loop.pts[(k + 1) % n];
+    const t = (d - loop.cum[k]) / (loop.cum[k + 1] - loop.cum[k] || 1);
+    return { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], k };
+  };
+  const out: { p: Vec3; dir: Vec3; side: Vec3 }[] = [];
+  for (let i = 0; i < count; i++) {
+    const d = i * pitch + shift;
+    const a = pointAt(d);
+    const b = pointAt(d + pitch);
+    out.push({ p: a.p, dir: normalize(sub(b.p, a.p)), side: loop.sides[a.k] });
   }
   return out;
 }
