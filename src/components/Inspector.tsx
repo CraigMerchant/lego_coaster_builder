@@ -40,7 +40,7 @@ export function Inspector({ computed, collisions, sim, suggestions }: Props) {
   const bridged = columnClashes.filter((c) => c.bridged);
   const blocked = columnClashes.filter((c) => !c.bridged);
   const hasEstimated = layout.pieces.some((p) => PIECES[p.piece].estimated);
-  const hasLift = layout.pieces.some((p) => p.lift || p.wheels || p.piece === 'elevator');
+  const hasLift = layout.pieces.some((p) => p.lift || p.wheels || p.launch || p.piece === 'elevator');
   const stallPlaced = sim.stallPiece !== null ? layout.pieces[sim.stallPiece] : null;
   const stallDef = stallPlaced ? PIECES[stallPlaced.piece] : null;
   // A whole train has to fit on an elevator's carriage to ride up with it.
@@ -49,6 +49,7 @@ export function Inspector({ computed, collisions, sim, suggestions }: Props) {
     (p) => p.piece === 'elevator' && (p.reach ?? ELEVATOR_DEFAULT_REACH) < trainStuds,
   );
   const wheelPieces = layout.pieces.filter((p) => p.wheels && PIECES[p.piece].wheelCapable).length;
+  const launchPieces = layout.pieces.filter((p) => p.launch && PIECES[p.piece].launchCapable).length;
   const ownedCounts = ownedRails(owned);
   const missing = owned.length ? shortfalls(layout, owned) : [];
   const missingTotal = missing.reduce((a, m) => a + m.missing, 0);
@@ -273,6 +274,14 @@ export function Inspector({ computed, collisions, sim, suggestions }: Props) {
                 ))}
               </div>
               <Slider label="Lift speed (m/s)" value={params.liftSpeed} min={0.03} max={0.4} step={0.01} onChange={(v) => setParams({ liftSpeed: v })} />
+              <Slider
+                label="Accelerator speed (m/s)"
+                value={params.launchSpeed ?? 2.5}
+                min={0.5}
+                max={4}
+                step={0.1}
+                onChange={(v) => setParams({ launchSpeed: v })}
+              />
               <Slider label="Drive wheel speed (m/s)" value={params.wheelSpeed} min={0.05} max={0.6} step={0.01} onChange={(v) => setParams({ wheelSpeed: v })} />
               <Slider label="Cars in the train" value={params.cars ?? 3} min={1} max={3} step={1} onChange={(v) => setParams({ cars: v })} />
             </details>
@@ -340,7 +349,7 @@ export function Inspector({ computed, collisions, sim, suggestions }: Props) {
             </table>
             {supportList.length > 0 && (
               <>
-                <h3 className="parts-sub">Supports, chain and drive wheels</h3>
+                <h3 className="parts-sub">{launchPieces > 0 ? 'Supports, chain, drive wheels and accelerators' : 'Supports, chain and drive wheels'}</h3>
                 <table className="parts">
                   <tbody>
                     {supportList.map((p) => (
@@ -370,6 +379,17 @@ export function Inspector({ computed, collisions, sim, suggestions }: Props) {
                   gearing that turn them aren't.
                 </p>
               )
+            )}
+            {launchPieces > 0 && (
+              <p className="muted">
+                {launchPieces === 1 ? 'The accelerator is' : `The ${launchPieces} accelerators are`} after Masao Hidaka's design (
+                <a href="https://www.youtube.com/watch?v=fCbMPoCJgdw" target="_blank" rel="noreferrer">
+                  video
+                </a>
+                ), rebuilt from the video, so close but not stud for stud. Its parts are in the list above. It runs one train
+                at a time: a second one gets caught in it. Set the gap between the tyres to suit your cars, and line the track up
+                with the middle of the tyres.
+              </p>
             )}
             {shortCarriages.length > 0 && (
               <p className="verdict warn">

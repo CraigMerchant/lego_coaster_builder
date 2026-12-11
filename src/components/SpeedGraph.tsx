@@ -33,7 +33,7 @@ export function SpeedGraph({ result, onPickPiece }: Props) {
       speed += `${drawing ? 'L' : 'M'}${X(s.s).toFixed(1)} ${Yv(speeds[i]).toFixed(1)}`;
       drawing = speeds[i] > 0;
     });
-    const bands = (key: 'lift' | 'wheels') => {
+    const bands = (key: 'lift' | 'wheels' | 'launch') => {
       const out: { x0: number; x1: number }[] = [];
       samples.forEach((s, i) => {
         if (!s[key]) return;
@@ -46,8 +46,9 @@ export function SpeedGraph({ result, onPickPiece }: Props) {
     };
     const lifts = bands('lift');
     const wheels = bands('wheels');
+    const launches = bands('launch');
     const ticks = [0, vMax / 2, vMax].map((v) => ({ v, y: Yv(v) }));
-    return { total, X, height, speed, lifts, wheels, ticks, iw, ih };
+    return { total, X, height, speed, lifts, wheels, launches, ticks, iw, ih };
   }, [samples, speeds]);
 
   if (!geo) return null;
@@ -84,6 +85,9 @@ export function SpeedGraph({ result, onPickPiece }: Props) {
         {geo.wheels.map((l, i) => (
           <rect key={`w${i}`} x={l.x0} y={PAD.t} width={Math.max(1, l.x1 - l.x0)} height={geo.ih} className="sg-wheels" />
         ))}
+        {geo.launches.map((l, i) => (
+          <rect key={`a${i}`} x={l.x0} y={PAD.t} width={Math.max(1, l.x1 - l.x0)} height={geo.ih} className="sg-launch" />
+        ))}
         <path d={geo.height} className="sg-height" />
         {geo.ticks.map((t) => (
           <g key={t.v}>
@@ -108,7 +112,7 @@ export function SpeedGraph({ result, onPickPiece }: Props) {
       <figcaption>
         {hoverIdx !== null
           ? `Piece ${samples[hoverIdx].piece + 1}: ${speeds[hoverIdx].toFixed(2)} m/s, ${(samples[hoverIdx].y * 100).toFixed(0)} cm up`
-          : 'Speed in m/s over the track height. Grey columns are lifts, striped columns are drive wheels. Click to select that piece.'}
+          : 'Speed in m/s over the track height. Grey columns are lifts, striped columns are drive wheels, bronze ones accelerators. Click to select that piece.'}
       </figcaption>
     </figure>
   );

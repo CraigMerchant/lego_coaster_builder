@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { TEMPLATES } from './templates';
 import { computeLayout, findCollisions } from './layout';
-import { simulate } from './sim';
-import { decodeLayout, encodeLayout, toBrickLinkXml, toLDraw, toRebrickableCsv } from './export';
+import { DEFAULT_PARAMS, simulate } from './sim';
+import { decodeLayout, encodeLayout, mechanicsParts, toBrickLinkXml, toLDraw, toRebrickableCsv } from './export';
 import { supportColumns } from './supports';
 
 describe('templates', () => {
@@ -184,4 +184,34 @@ describe('LEGO City parks', () => {
       expect(ldr).not.toContain('30648.dat');
     });
   }
+});
+
+describe('accelerator', () => {
+  const t = TEMPLATES.find((x) => x.id === 'launch-loop')!;
+  it('survives a share link', () => {
+    const decoded = decodeLayout(encodeLayout(t.layout))!;
+    expect(decoded.pieces.filter((p) => p.launch)).toHaveLength(1);
+    expect(decoded.pieces[2].launch).toBe(true);
+  });
+  it('is only kept on straights long enough for it', () => {
+    const code = encodeLayout({ name: '', pieces: [{ piece: 'curve90', reversed: false, launch: true }] });
+    expect(decodeLayout(code)!.pieces[0].launch).toBeUndefined();
+  });
+  it('fires the train out at launch speed, into the loop and round', () => {
+    const r = simulate(computeLayout(t.layout));
+    expect(r.completed).toBe(true);
+    const on = r.samples.findIndex((s) => s.piece === 2);
+    const after = r.samples.findIndex((s) => s.piece === 3);
+    expect(r.speeds[after]).toBeGreaterThan(2);
+    expect(r.speeds[on]).toBeGreaterThan(DEFAULT_PARAMS.wheelSpeed);
+  });
+  it('exports its parts, tyres and motor included', () => {
+    const ldr = toLDraw(t.layout, { supports: false, mechanics: true });
+    expect(ldr).toContain('6578.dat');
+    expect(ldr).toContain('2994.dat');
+    expect(ldr).toContain('58121c01.dat');
+    const parts = mechanicsParts(computeLayout(t.layout), t.layout.style);
+    expect(parts.find((p) => p.partNumber === '6578')?.quantity).toBe(2);
+    expect(parts.find((p) => p.partNumber === '58121c01')?.quantity).toBe(1);
+  });
 });

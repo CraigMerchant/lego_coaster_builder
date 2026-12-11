@@ -12,7 +12,7 @@ interface Props {
 
 /** The layout as an ordered sequence of pieces, with tools for the selected one. */
 export function PieceStrip({ computed, collisions, stallPiece }: Props) {
-  const { layout, selected, select, removeSelected, moveSelected, reverseSelected, toggleLiftSelected, toggleWheelsSelected, setHeightSelected, setReachSelected, setTiltSelected } = useEditor();
+  const { layout, selected, select, removeSelected, moveSelected, reverseSelected, toggleLiftSelected, toggleWheelsSelected, toggleLaunchSelected, setHeightSelected, setReachSelected, setTiltSelected } = useEditor();
   const listRef = useRef<HTMLOListElement>(null);
   const clashing = new Set([...collisions.flatMap((c) => [c.a, c.b]), ...computed.badJoints.map((j) => j.index)]);
   const sel = selected !== null ? layout.pieces[selected] : null;
@@ -51,6 +51,15 @@ export function PieceStrip({ computed, collisions, stallPiece }: Props) {
             {def.wheelCapable && (
               <button onClick={toggleWheelsSelected} aria-pressed={!!sel.wheels} title="Friction wheels beside the track push the train along at wheel speed">
                 {sel.wheels ? 'Remove drive wheels' : 'Add drive wheels'}
+              </button>
+            )}
+            {def.launchCapable && (
+              <button
+                onClick={toggleLaunchSelected}
+                aria-pressed={!!sel.launch}
+                title="A tyre either side squeezes the car and fires the train out at launch speed (one train at a time)"
+              >
+                {sel.launch ? 'Remove accelerator' : 'Add accelerator'}
               </button>
             )}
             {sel.piece === 'elevator' && (
@@ -122,6 +131,7 @@ export function PieceStrip({ computed, collisions, stallPiece }: Props) {
           const flags = [
             wp.placed.lift && wp.variant.def.liftCapable ? 'lift' : '',
             wp.placed.wheels && wp.variant.def.wheelCapable ? 'wheels' : '',
+            wp.placed.launch && wp.variant.def.launchCapable ? 'launch' : '',
             clashing.has(i) ? 'clash' : '',
             stallPiece === i ? 'stall' : '',
             selected === i ? 'selected' : '',

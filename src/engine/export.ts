@@ -2,7 +2,8 @@ import { compose, cross, normalize, type Transform, type Mat3, type Vec3 } from 
 import { computeLayout, type Layout, partsCount, type PlacedPiece } from './layout';
 import { styleOf, type TrackStyle } from './style';
 import { SUPPORT_PARTS, supportColumns, supportParts } from './supports';
-import { chainLinks, chainLoops, driveWheels } from './mechanics';
+import { accelerators, chainLinks, chainLoops, driveWheels } from './mechanics';
+import acceleratorLdr from './accelerator.ldr?raw';
 import { getVariant, partOriginInLocal, PIECES, type PieceId } from './pieces';
 
 /** LDraw colour used when a piece has none (Bright Light Orange, the 10303 rail colour). */
@@ -92,7 +93,7 @@ export function toLDraw(layout: Layout, opts: { supports?: boolean; mechanics?: 
       }
     }
   }
-  if (withMechanics && styleOf(layout.style).lift !== 'hand') mechanicsLines(computed).forEach((l) => lines.push(l));
+  if (withMechanics) mechanicsLines(computed, styleOf(layout.style).lift === 'hand').forEach((l) => lines.push(l));
   return lines.join('\n') + '\n';
 }
 
@@ -113,13 +114,47 @@ const frameOf = (a: Vec3, b: Vec3, c: Vec3, p: Vec3): Transform => ({
   t: p,
 });
 
+/** The accelerator's parts in its own frame (src/engine/accelerator.ldr). The motor is listed with
+ * its cable (58121c01); the 3D view draws it without. */
+const ACCELERATOR_PARTS = acceleratorLdr
+  .split(/\r?\n/)
+  .map((ln) => ln.trim().split(/\s+/))
+  .filter((t) => t[0] === '1' && t.length >= 15)
+  .map((t) => {
+    const n = t.slice(2, 14).map(Number);
+    const part = t[14].replace(/\.dat$/i, '');
+    return { colour: Number(t[1]), t: [n[0], n[1], n[2]] as Vec3, r: n.slice(3) as Mat3, part: part === '58121' ? '58121c01' : part };
+  });
+
+/** Names for the accelerator's parts list. */
+const ACCELERATOR_NAMES: Record<string, string> = {
+  '2994': 'Wheel 30.4 x 14 VR',
+  '6578': 'Tyre 30.4 x 14 VR',
+  '3708': 'Technic axle 12',
+  '32524': 'Technic beam 7',
+  '32073': 'Technic axle 5',
+  '43093': 'Technic axle pin with friction',
+  '6558': 'Technic pin long with friction',
+  '6538b': 'Technic axle connector',
+  '43857': 'Technic beam 2',
+  '6589': 'Technic gear 12 tooth bevel',
+  '32278': 'Technic beam 15',
+  '3647': 'Technic gear 8 tooth',
+  '40490': 'Technic beam 9',
+  '3705': 'Technic axle 4',
+  '3648b': 'Technic gear 24 tooth',
+  '4519': 'Technic axle 3',
+  '58121c01': 'Power Functions XL motor',
+};
+
 /** Chain links, gears and pulleys for each chain lift, and drive wheels. */
-function mechanicsLines(computed: ReturnType<typeof computeLayout>): string[] {
+function mechanicsLines(computed: ReturnType<typeof computeLayout>, handPushed = false): string[] {
   const out: string[] = [];
   const line = (colour: number, w: Transform, part: string) =>
     out.push(['1', colour, ...w.t.map(fmt), ...w.r.map(fmt), `${part}.dat`].join(' '));
   const I: Mat3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
-  const loops = chainLoops(computed);
+  // Pushed by hand (the City parks): no chain or drive wheels, but an accelerator can still go in.
+  const loops = handPushed ? [] : chainLoops(computed);
   if (loops.length) out.push('0 // Chain lift');
   for (const loop of loops) {
     for (const l of chainLinks(loop)) {
@@ -135,7 +170,16 @@ function mechanicsLines(computed: ReturnType<typeof computeLayout>): string[] {
       for (const dz of [15, -15]) line(0, compose(at, { r: I, t: [0, 0, dz] }), '4185');
     }
   }
-  const wheels = driveWheels(computed);
+  const launches = accelerators(computed);
+  if (launches.length) out.push('0 // Accelerators (after Masao Hidaka)');
+  for (const a of launches) {
+    const f = normalize(a.fwd);
+    const z = normalize(cross(f, a.up));
+    const u = cross(z, f);
+    const at = flipC(frameOf(f, u, z, a.p));
+    for (const p of ACCELERATOR_PARTS) line(p.colour, compose(at, { r: p.r, t: p.t }), p.part);
+  }
+  const wheels = handPushed ? [] : driveWheels(computed);
   if (wheels.length) out.push('0 // Drive wheels');
   for (const w of wheels) {
     const f = normalize(w.fwd);
@@ -150,10 +194,11 @@ function mechanicsLines(computed: ReturnType<typeof computeLayout>): string[] {
 /** Chain, gears and drive wheel parts. */
 export function mechanicsParts(computed: ReturnType<typeof computeLayout>, style?: TrackStyle) {
   // Pushed by hand (the City parks): no chain or drive wheels to build.
-  if (styleOf(style).lift === 'hand') return [];
+  if (styleOf(style).lift === 'hand') return acceleratorParts(accelerators(computed).length);
   const loops = chainLoops(computed);
   const links = loops.reduce((a, l) => a + chainLinks(l).length, 0);
   const wheels = driveWheels(computed).length;
+  const launches = accelerators(computed).length;
   return [
     ...(links ? [{ partNumber: '3711', name: 'Technic chain link', quantity: links }] : []),
     ...(loops.length
@@ -162,6 +207,7 @@ export function mechanicsParts(computed: ReturnType<typeof computeLayout>, style
           { partNumber: '4185', name: 'Technic wedge belt wheel', quantity: loops.length * 4 },
         ]
       : []),
+    ...acceleratorParts(launches),
     ...(wheels
       ? [
           { partNumber: '30648', name: 'Tyre 56 x 26', quantity: wheels },
@@ -170,6 +216,14 @@ export function mechanicsParts(computed: ReturnType<typeof computeLayout>, style
         ]
       : []),
   ];
+}
+
+/** Parts for n accelerators. */
+export function acceleratorParts(n: number) {
+  if (!n) return [];
+  const counts = new Map<string, number>();
+  for (const p of ACCELERATOR_PARTS) counts.set(p.part, (counts.get(p.part) ?? 0) + 1);
+  return [...counts].map(([partNumber, q]) => ({ partNumber, name: ACCELERATOR_NAMES[partNumber] ?? partNumber, quantity: q * n }));
 }
 
 /** Rails, supports, chain and drive wheels together, for shopping lists. */
@@ -226,6 +280,7 @@ export function encodeLayout(layout: Layout): string {
       if (p.reversed) s += 'r';
       if (p.lift) s += 'l';
       if (p.wheels) s += 'w';
+      if (p.launch) s += 'a';
       if (p.piece === 'elevator' && p.height) s += `h${Number(p.height.toFixed(2))}`;
       if (p.piece === 'elevator' && p.reach) s += `x${p.reach}`;
       if (p.tilt) s += `t${Number(p.tilt.toFixed(2))}`;
@@ -241,7 +296,7 @@ export function encodeLayout(layout: Layout): string {
 const STYLE_CODES: Record<TrackStyle, string> = { '10261': 'Z1', '10303': '', '60421': 'Z4', '60501': 'Z5' };
 
 export function decodeLayout(text: string): Layout | null {
-  const m = /^v1\.([^.]*)\.((?:Z[1-9])?[A-Mrlwhxt0-9.-]*)$/.exec(text.trim());
+  const m = /^v1\.([^.]*)\.((?:Z[1-9])?[A-Mrlwahxt0-9.-]*)$/.exec(text.trim());
   if (!m) return null;
   let name = '';
   try {
@@ -256,7 +311,7 @@ export function decodeLayout(text: string): Layout | null {
     style = (Object.keys(STYLE_CODES) as TrackStyle[]).find((k) => STYLE_CODES[k] === body.slice(0, 2)) ?? '10303';
     body = body.slice(2);
   }
-  const re = /([A-M])(r?)(l?)(w?)(?:h(\d+(?:\.\d+)?))?(?:x(\d+))?(?:t(-?\d+(?:\.\d+)?))?/g;
+  const re = /([A-M])(r?)(l?)(w?)(a?)(?:h(\d+(?:\.\d+)?))?(?:x(\d+))?(?:t(-?\d+(?:\.\d+)?))?/g;
   let t: RegExpExecArray | null;
   while ((t = re.exec(body))) {
     const piece = BY_CODE[t[1]];
@@ -264,13 +319,15 @@ export function decodeLayout(text: string): Layout | null {
     const placed: PlacedPiece = { piece, reversed: t[2] === 'r' };
     if (t[3]) placed.lift = true;
     if (t[4]) placed.wheels = true;
-    if (t[5]) placed.height = Number(t[5]);
-    if (t[6]) placed.reach = Number(t[6]);
-    if (t[7]) placed.tilt = Number(t[7]);
+    if (t[5]) placed.launch = true;
+    if (t[6]) placed.height = Number(t[6]);
+    if (t[7]) placed.reach = Number(t[7]);
+    if (t[8]) placed.tilt = Number(t[8]);
     // Ignore flags a piece can't have.
     if (placed.reversed && !PIECES[piece].reversedLabel) placed.reversed = false;
     if (placed.lift && !PIECES[piece].liftCapable) delete placed.lift;
     if (placed.wheels && !PIECES[piece].wheelCapable) delete placed.wheels;
+    if (placed.launch && !PIECES[piece].launchCapable) delete placed.launch;
     pieces.push(placed);
   }
   // Make sure every piece resolves.

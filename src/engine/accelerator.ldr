@@ -1,0 +1,65 @@
+0 Roller coaster accelerator (launch)
+0 Name: accelerator.ldr
+0 Author: CoasterBrickBuilder, after the design by Masao Hidaka (https://www.youtube.com/watch?v=fCbMPoCJgdw)
+0 !LICENSE Parts from the LDraw library, CC BY 4.0
+0 // Two tyres (wheel 2994, tyre 6578) either side of a straight piece squeeze the car and fire it
+0 // out. Each tyre turns on a vertical axle in a tower of beams; a 12-tooth bevel under each tower
+0 // meets one on a cross axle under the track, so the two turn opposite ways. A Power Functions XL
+0 // motor drives the cross axle through 24:8 and 24:8 (9 times faster). Frame: the piece's centre
+0 // on the joint line, x along the track, y down, z across.
+0 // Reconstructed from the video, so close but not stud for stud.
+0 // Tower on +z
+1 71 0 -47 76 1 0 0 0 0 1 0 -1 0 2994.dat
+1 0 0 -47 76 1 0 0 0 0 1 0 -1 0 6578.dat
+1 72 0 -70 76 0 -1 0 1 0 0 0 0 1 3708.dat
+1 71 0 -80 76 0 0 1 0 1 0 -1 0 0 32524.dat
+1 71 0 -100 76 0 0 1 0 1 0 -1 0 0 32524.dat
+1 71 0 -14 76 0 0 1 0 1 0 -1 0 0 32524.dat
+1 72 -60 -40 76 0 -1 0 1 0 0 0 0 1 32073.dat
+1 72 60 -40 76 0 -1 0 1 0 0 0 0 1 32073.dat
+1 1 -60 -110 76 1 0 0 0 1 0 0 0 1 43093.dat
+1 1 60 -110 76 1 0 0 0 1 0 0 0 1 43093.dat
+1 1 -60 4 76 1 0 0 0 -1 0 0 0 -1 43093.dat
+1 1 60 4 76 1 0 0 0 -1 0 0 0 -1 43093.dat
+1 1 -40 -90 76 1 0 0 0 1 0 0 0 1 6558.dat
+1 1 40 -90 76 1 0 0 0 1 0 0 0 1 6558.dat
+1 19 0 -140 76 1 0 0 0 0 1 0 -1 0 6538b.dat
+1 4 0 -180 76 1 0 0 0 1 0 0 0 1 43857.dat
+1 19 0 40 76 1 0 0 0 0 1 0 -1 0 6589.dat
+0 // Tower on -z
+1 71 0 -47 -76 1 0 0 0 0 1 0 -1 0 2994.dat
+1 0 0 -47 -76 1 0 0 0 0 1 0 -1 0 6578.dat
+1 72 0 -70 -76 0 -1 0 1 0 0 0 0 1 3708.dat
+1 71 0 -80 -76 0 0 1 0 1 0 -1 0 0 32524.dat
+1 71 0 -100 -76 0 0 1 0 1 0 -1 0 0 32524.dat
+1 71 0 -14 -76 0 0 1 0 1 0 -1 0 0 32524.dat
+1 72 -60 -40 -76 0 -1 0 1 0 0 0 0 1 32073.dat
+1 72 60 -40 -76 0 -1 0 1 0 0 0 0 1 32073.dat
+1 1 -60 -110 -76 1 0 0 0 1 0 0 0 1 43093.dat
+1 1 60 -110 -76 1 0 0 0 1 0 0 0 1 43093.dat
+1 1 -60 4 -76 1 0 0 0 -1 0 0 0 -1 43093.dat
+1 1 60 4 -76 1 0 0 0 -1 0 0 0 -1 43093.dat
+1 1 -40 -90 -76 1 0 0 0 1 0 0 0 1 6558.dat
+1 1 40 -90 -76 1 0 0 0 1 0 0 0 1 6558.dat
+1 19 0 -140 -76 1 0 0 0 0 1 0 -1 0 6538b.dat
+1 4 0 -180 -76 1 0 0 0 1 0 0 0 1 43857.dat
+1 19 0 40 -76 1 0 0 0 0 1 0 -1 0 6589.dat
+0 // Top bar between the towers, well above the riders
+1 72 0 -180 0 0 0 -1 0 1 0 1 0 0 3708.dat
+0 // Lower frame joining the towers under the track
+1 71 -60 30 0 1 0 0 0 1 0 0 0 1 32278.dat
+1 71 60 30 0 1 0 0 0 1 0 0 0 1 32278.dat
+0 // Cross axle with a bevel at each end, and the drive
+1 0 0 56 0 0 0 -1 0 1 0 1 0 0 3708.dat
+1 19 0 56 62 1 0 0 0 1 0 0 0 1 6589.dat
+1 19 0 56 -62 -1 0 0 0 1 0 0 0 -1 6589.dat
+1 72 0 56 114 1 0 0 0 1 0 0 0 1 3647.dat
+0 // Gear train in white beams: 24:8 twice, then the motor
+1 15 40 56 96 0 0 1 1 0 0 0 1 0 40490.dat
+1 15 40 56 124 0 0 1 1 0 0 0 1 0 40490.dat
+1 0 40 56 110 0 0 -1 0 1 0 1 0 0 3705.dat
+1 71 40 56 114 1 0 0 0 1 0 0 0 1 3648b.dat
+1 72 40 56 104 1 0 0 0 1 0 0 0 1 3647.dat
+1 0 80 56 115 0 0 -1 0 1 0 1 0 0 4519.dat
+1 71 80 56 104 1 0 0 0 1 0 0 0 1 3648b.dat
+1 71 80 56 140 1 0 0 0 1 0 0 0 1 58121.dat

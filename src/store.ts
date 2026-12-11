@@ -61,6 +61,7 @@ interface EditorState {
   reverseSelected: () => void;
   toggleLiftSelected: () => void;
   toggleWheelsSelected: () => void;
+  toggleLaunchSelected: () => void;
   setHeightSelected: (bricks: number) => void;
   setReachSelected: (studs: number) => void;
   setTiltSelected: (degrees: number) => void;
@@ -206,6 +207,19 @@ export const useEditor = create<EditorState>((set, get) => {
           const cur = p[selected];
           if (!PIECES[cur.piece].wheelCapable) return p;
           p[selected] = { ...cur, wheels: !cur.wheels };
+          return p;
+        }),
+      );
+    },
+    toggleLaunchSelected: () => {
+      const { selected } = get();
+      if (selected === null) return;
+      commit(
+        withPieces((p) => {
+          const cur = p[selected];
+          if (!PIECES[cur.piece].launchCapable) return p;
+          const { launch, ...rest } = cur;
+          p[selected] = launch ? rest : { ...rest, launch: true };
           return p;
         }),
       );

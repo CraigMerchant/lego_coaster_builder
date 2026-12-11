@@ -25,6 +25,9 @@ export interface PlacedPiece {
   lift?: boolean;
   /** Drive wheels beside this piece that push the train at wheel speed (level pieces). */
   wheels?: boolean;
+  /** An accelerator on this piece: a tyre either side squeezes the car and fires it out at launch
+   * speed (straight 8 and straight 16). */
+  launch?: boolean;
   /** Colour id for rendering and export (LDraw colour code). */
   color?: number;
   /** Elevator height in bricks (elevator only). */

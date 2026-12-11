@@ -64,6 +64,8 @@ export interface PieceDef {
   liftCapable: boolean;
   /** Whether drive wheels beside the track can push the train along it (level pieces). */
   wheelCapable?: boolean;
+  /** Whether an accelerator fits on it (straights long enough for its towers). */
+  launchCapable?: boolean;
   /** Virtual pieces (the elevator) are not counted in the parts list. */
   virtual?: boolean;
   /**
@@ -207,6 +209,7 @@ export const PIECES: Record<PieceId, PieceDef> = {
     reversedLabel: '',
     liftCapable: false,
     wheelCapable: true,
+    launchCapable: true,
   },
   straight8: {
     id: 'straight8',
@@ -221,6 +224,7 @@ export const PIECES: Record<PieceId, PieceDef> = {
     reversedLabel: '',
     liftCapable: false,
     wheelCapable: true,
+    launchCapable: true,
   },
   straight4: {
     id: 'straight4',

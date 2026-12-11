@@ -248,3 +248,34 @@ export function chainLinks(loop: ChainLoop, shift = 0, count = Math.max(1, Math.
   }
   return out;
 }
+
+/** An accelerator (after Masao Hidaka's design): its frame sits at the middle of a straight piece. */
+export interface AcceleratorPlacement {
+  index: number;
+  /** Middle of the piece on the joint line (app coordinates, LDU). */
+  p: Vec3;
+  fwd: Vec3;
+  up: Vec3;
+}
+
+/** Tyre centres in the accelerator's own LDraw frame (x along, y down, z across): one each side. */
+export const LAUNCH_TYRES: Vec3[] = [
+  [0, -47, 76],
+  [0, -47, -76],
+];
+
+export function accelerators(computed: ComputedLayout): AcceleratorPlacement[] {
+  return computed.pieces
+    .filter((wp) => !!wp.placed.launch && !!wp.variant.def.launchCapable)
+    .map((wp) => {
+      const a = wp.points[0];
+      const b = wp.points[wp.points.length - 1];
+      const mid = Math.floor((wp.ups.length - 1) / 2);
+      return {
+        index: wp.index,
+        p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2] as Vec3,
+        fwd: normalize(sub(b, a)),
+        up: wp.ups[mid],
+      };
+    });
+}

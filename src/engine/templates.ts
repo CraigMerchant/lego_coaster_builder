@@ -453,6 +453,30 @@ export const TEMPLATES: Template[] = [
     },
   },
   {
+    id: 'launch-loop',
+    name: 'Launch into a loop',
+    description:
+      "An accelerator fires the train straight out of the station into a full loop, as in Masao Hidaka's video: no lift at all. A long run back on drive wheels brings it round to the station. One train at a time.",
+    layout: {
+      name: 'Launch into a loop',
+      pieces: [
+        W('straight16'),
+        W('straight16'),
+        { piece: 'straight16', reversed: false, launch: true },
+        P('straight8'),
+        ...loop(),
+        ...run(2, 'straight16'),
+        P('curve90'),
+        P('straight8'),
+        P('curve90'),
+        ...Array.from({ length: 5 }, () => W('straight16')),
+        W('straight8'),
+        W('curve90'),
+        W('curve90'),
+      ],
+    },
+  },
+  {
     id: 'tight-loop',
     name: 'Elevator and loop',
     description:

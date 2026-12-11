@@ -414,6 +414,9 @@ button.chip-button {
 .sg-wheels {
   fill: url(#sg-stripes);
 }
+.sg-launch {
+  fill: rgba(161, 109, 56, 0.28);
+}
 .sg-grid {
   stroke: var(--line);
   stroke-width: 0.5;
@@ -576,6 +579,14 @@ button.chip-button {
   background-size: 12px 8px;
   background-repeat: repeat-x;
   background-position: 0 100%;
+}
+/* Accelerator: chevrons along the bottom, pointing the way it fires the train. */
+.strip-item.launch {
+  background-image: linear-gradient(135deg, transparent 0 40%, var(--accent) 40% 55%, transparent 55%),
+    linear-gradient(45deg, transparent 0 45%, var(--accent) 45% 60%, transparent 60%);
+  background-size: 10px 5px;
+  background-repeat: repeat-x;
+  background-position: 0 calc(100% - 5px), 0 100%;
 }
 .strip-item.clash,
 .strip-item.stall {

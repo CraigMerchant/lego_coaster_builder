@@ -20,6 +20,8 @@ export interface SimParams {
   liftSpeed: number;
   /** Surface speed of the drive wheels, m/s. The wheels speed up a slow train and brake a fast one. */
   wheelSpeed: number;
+  /** Speed an accelerator fires the train out at, m/s. */
+  launchSpeed?: number;
   /** Speed the elevator carriage's spinning tyre pushes the train off at the top, m/s. */
   elevatorPush?: number;
   /** Speed leaving the station when the first piece is not a lift, m/s. */
@@ -35,6 +37,9 @@ export const DEFAULT_PARAMS: SimParams = {
   curveDrag: 0.3,
   liftSpeed: 0.06,
   wheelSpeed: 0.25,
+  // Masao Hidaka's accelerator: a Power Functions XL motor geared up 9 times on 30.4 mm tyres. Filmed,
+  // the train crosses the frame in about a tenth of a second: roughly 2.5 m/s.
+  launchSpeed: 2.5,
   elevatorPush: 0.5,
   startSpeed: 0.12,
   cars: 3,
@@ -53,6 +58,8 @@ export interface TrackSample {
   lift: boolean;
   /** Driven by drive wheels. */
   wheels: boolean;
+  /** Between an accelerator's tyres. */
+  launch?: boolean;
   /** Curvature, 1/m. */
   curvature: number;
   /** Unit "up" of the track at this point (for loops). */
@@ -87,14 +94,15 @@ export interface SimResult {
 }
 
 export function buildTrack(computed: ComputedLayout): TrackSample[] {
-  const pts: { p: Vec3; up: Vec3; piece: number; lift: boolean; wheels: boolean; elevator: boolean }[] = [];
+  const pts: { p: Vec3; up: Vec3; piece: number; lift: boolean; wheels: boolean; elevator: boolean; launch: boolean }[] = [];
   for (const wp of computed.pieces) {
     const def = wp.variant.def;
     const lift = (!!wp.placed.lift && def.liftCapable) || def.id === 'elevator';
     const wheels = !!wp.placed.wheels && !!def.wheelCapable;
+    const launch = !!wp.placed.launch && !!def.launchCapable;
     wp.points.forEach((p, i) => {
       if (i === 0 && pts.length) return; // shared joint point
-      pts.push({ p, up: wp.ups[i], piece: wp.index, lift, wheels, elevator: def.id === 'elevator' });
+      pts.push({ p, up: wp.ups[i], piece: wp.index, lift, wheels, elevator: def.id === 'elevator', launch });
     });
   }
   const samples: TrackSample[] = [];
@@ -129,6 +137,7 @@ export function buildTrack(computed: ComputedLayout): TrackSample[] {
       lift: pts[i].lift,
       elevator: pts[i].elevator,
       wheels: pts[i].wheels,
+      launch: pts[i].launch,
       curvature,
       up: pts[i].up,
       curveVec,
@@ -194,6 +203,7 @@ function trainView(samples: TrackSample[], params: SimParams) {
   const lift: boolean[] = [];
   const wheels: boolean[] = [];
   const elevator: boolean[] = [];
+  const launch: boolean[] = [];
   let j = 0; // index of the sample just before a car's position, per car (they only move forward)
   const idx = offsets.map(() => 0);
   // On a closed circuit the cars behind the front at the start are on the last pieces, not piled up
@@ -217,6 +227,7 @@ function trainView(samples: TrackSample[], params: SimParams) {
     let sumY = 0;
     let onLift = samples[i].lift || !!samples[i].elevator;
     let onWheels = samples[i].wheels;
+    let onLaunch = !!samples[i].launch;
     let onElevator = !!samples[i].elevator;
     for (let k = 0; k < cars; k++) {
       const s = s0 - offsets[k];
@@ -225,6 +236,7 @@ function trainView(samples: TrackSample[], params: SimParams) {
         sumY += w.y;
         onLift ||= w.a.lift || !!w.a.elevator;
         onWheels ||= w.a.wheels;
+        onLaunch ||= !!w.a.launch;
         onElevator ||= !!w.a.elevator;
         continue;
       }
@@ -232,6 +244,7 @@ function trainView(samples: TrackSample[], params: SimParams) {
         sumY += samples[0].y;
         onLift ||= samples[0].lift || !!samples[0].elevator;
         onWheels ||= samples[0].wheels;
+        onLaunch ||= !!samples[0].launch;
         onElevator ||= !!samples[0].elevator;
         continue;
       }
@@ -244,21 +257,30 @@ function trainView(samples: TrackSample[], params: SimParams) {
       sumY += a.y + (b.y - a.y) * u;
       onLift ||= a.lift || !!a.elevator;
       onWheels ||= a.wheels;
+      onLaunch ||= !!a.launch;
       onElevator ||= !!a.elevator;
     }
     y[i] = sumY / cars;
     lift.push(onLift);
-    wheels.push(!onLift && onWheels);
+    // An accelerator wins over drive wheels: it grips the car it squeezes and fires the train out.
+    launch.push(!onLift && onLaunch);
+    wheels.push(!onLift && !onLaunch && onWheels);
     elevator.push(onElevator);
   }
-  return { y, lift, wheels, elevator };
+  return { y, lift, wheels, elevator, launch };
 }
 
 function run(samples: TrackSample[], params: SimParams, frictionScale: number): RunOutcome {
   const speeds: number[] = Array.from({ length: samples.length }, () => 0);
   if (!samples.length) return { completed: false, stallIndex: null, speeds, time: 0, maxG: 0 };
   const train = trainView(samples, params);
-  let v = train.lift[0] ? params.liftSpeed : train.wheels[0] ? params.wheelSpeed : params.startSpeed;
+  let v = train.lift[0]
+    ? params.liftSpeed
+    : train.launch[0]
+      ? (params.launchSpeed ?? DEFAULT_PARAMS.launchSpeed!)
+      : train.wheels[0]
+        ? params.wheelSpeed
+        : params.startSpeed;
   speeds[0] = v;
   let time = 0;
   let maxG = 1;
@@ -276,6 +298,15 @@ function run(samples: TrackSample[], params: SimParams, frictionScale: number): 
       // shoves the train off: once the front has left the carriage, the rest follows at push speed.
       const pushed = train.elevator[i] && !b.elevator && !b.lift;
       const vNew = pushed ? Math.max(params.liftSpeed, params.elevatorPush ?? params.liftSpeed) : params.liftSpeed;
+      time += ds / Math.max(1e-6, (v + vNew) / 2);
+      v = vNew;
+      speeds[i] = v;
+      continue;
+    }
+    if (train.launch[i]) {
+      // The accelerator's tyres turn much faster than the train arrives: they bring it up to their
+      // own surface speed while any car is between them.
+      const vNew = params.launchSpeed ?? DEFAULT_PARAMS.launchSpeed!;
       time += ds / Math.max(1e-6, (v + vNew) / 2);
       v = vNew;
       speeds[i] = v;
@@ -328,7 +359,7 @@ export function simulate(
   let minCrestPiece: number | null = null;
   for (let i = 1; i < samples.length - 1; i++) {
     const smp = samples[i];
-    if (smp.lift || samples[i - 1].lift || smp.wheels || samples[i - 1].wheels) continue;
+    if (smp.lift || samples[i - 1].lift || smp.wheels || samples[i - 1].wheels || smp.launch) continue;
     if (smp.y >= samples[i - 1].y && smp.y > samples[i + 1].y + 1e-6) {
       const sp = base.speeds[i];
       if (sp > 0 && (minCrestSpeed === null || sp < minCrestSpeed)) {

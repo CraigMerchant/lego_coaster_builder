@@ -14,7 +14,7 @@ import { partOriginInLocal } from '../engine/pieces';
 import { applyPoint, compose, type Mat3 } from '../engine/math';
 import { styleOf, type StyleDef } from '../engine/style';
 import { supportColumns } from '../engine/supports';
-import { CHAIN_PITCH, chainLinks, chainLoops, driveWheels, type ChainLoop } from '../engine/mechanics';
+import { accelerators, CHAIN_PITCH, chainLinks, chainLoops, driveWheels, LAUNCH_TYRES, type ChainLoop } from '../engine/mechanics';
 
 /** Scene units are studs. */
 const S = 1 / 20;
@@ -166,6 +166,7 @@ function Scene({ computed, collisions, sim }: Props) {
       {/* The City parks have neither: the train is pushed up by hand. */}
       {!waiting && style.lift !== 'hand' && <DriveWheels computed={computed} models={models} />}
       {!waiting && style.lift !== 'hand' && <ChainLifts computed={computed} models={models} />}
+      {!waiting && <Accelerators computed={computed} models={models} />}
       {!waiting && <Station start={computed.start} />}
       {!waiting && !computed.closure.closed && <OpenEnd frame={computed.end} />}
       {collisions.map((c) => (
@@ -511,6 +512,57 @@ function DriveWheels({ computed, models }: { computed: ComputedLayout; models: M
           </mesh>
         ),
       )}
+    </>
+  );
+}
+
+/**
+ * Accelerators (after Masao Hidaka's design): the frame, gears and motor at the middle of the piece,
+ * and a tyre each side that spins while the train runs.
+ */
+function Accelerators({ computed, models }: { computed: ComputedLayout; models: Models | null }) {
+  const playing = useEditor((s) => s.playing);
+  const units = useMemo(
+    () =>
+      accelerators(computed).map((a) => {
+        const m = basis(a.fwd, a.up);
+        m.setPosition(toV(a.p));
+        // Tyre centres: the model's LDraw frame (x, y down, z) is (x, -y, -z) in the scene.
+        const tyres = LAUNCH_TYRES.map((t) => m.clone().multiply(new THREE.Matrix4().makeTranslation(t[0] * S, -t[1] * S, -t[2] * S)));
+        return { m, tyres };
+      }),
+    [computed],
+  );
+  const spin = useRef(0);
+  const tyreRefs = useRef<(THREE.Group | null)[]>([]);
+  useFrame((_, dt) => {
+    if (!playing) return;
+    // Shown much slower than the real tyres turn (over 1,500 rpm), so the eye can follow it.
+    spin.current += Math.min(dt, 0.05) * 12;
+    tyreRefs.current.forEach((g, k) => g && (g.rotation.y = (k % 2 ? 1 : -1) * spin.current));
+  });
+  const frame = models?.['accelframe'];
+  const tyre = models?.['acceltyre'];
+  return (
+    <>
+      {units.map((u, i) => (
+        <group key={i}>
+          {frame && <PartModel model={frame} matrix={u.m} />}
+          {u.tyres.map((tm, k) => (
+            <group key={k} matrixAutoUpdate={false} matrix={tm}>
+              <group ref={(el) => void (tyreRefs.current[i * 2 + k] = el)}>
+                {tyre ? (
+                  <PartModel model={tyre} matrix={IDENTITY4} />
+                ) : (
+                  <mesh geometry={tyreGeo}>
+                    <meshStandardMaterial color={COLORS.tyre} roughness={0.9} />
+                  </mesh>
+                )}
+              </group>
+            </group>
+          ))}
+        </group>
+      ))}
     </>
   );
 }
