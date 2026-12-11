@@ -48,6 +48,10 @@ export default function App() {
       <main className="stage">
         <Viewport computed={computed} collisions={collisions} sim={sim} />
       </main>
+      <p className="small-screen-note">
+        Building is easiest on a computer. On a phone you can look round a layout, run the train and ride along: drag to
+        turn the view, pinch to zoom.
+      </p>
       <Inspector computed={computed} collisions={collisions} sim={sim} suggestions={suggestions} />
       <PieceStrip computed={computed} collisions={collisions} stallPiece={sim.completed ? null : sim.stallPiece} />
       <div className="toast" role="status" aria-live="polite">
@@ -73,10 +77,10 @@ function TopBar() {
 
   return (
     <header className="topbar">
-      <div className="brand">
+      <a className="brand" href={import.meta.env.BASE_URL} title="CoasterBrickBuilder home">
         <img src={`${import.meta.env.BASE_URL}atlas-logo.svg`} width="28" height="28" alt="" />
         <span>CoasterBrickBuilder</span>
-      </div>
+      </a>
       <label className="name-field">
         <span className="visually-hidden">Layout name</span>
         <input value={layout.name} onChange={(e) => setName(e.target.value)} placeholder="Name your coaster" />
@@ -114,10 +118,10 @@ function TopBar() {
         <DesignForMeButton />
         <GalleryButton />
         <ProfileLinkDialog />
-        <button className="quiet" onClick={undo} disabled={!past.length} title="Undo (Ctrl+Z)">
+        <button className="quiet undo-redo" onClick={undo} disabled={!past.length} title="Undo (Ctrl+Z)">
           Undo
         </button>
-        <button className="quiet" onClick={redo} disabled={!future.length} title="Redo (Ctrl+Shift+Z)">
+        <button className="quiet undo-redo" onClick={redo} disabled={!future.length} title="Redo (Ctrl+Shift+Z)">
           Redo
         </button>
         <button onClick={share}>Copy share link</button>

@@ -1,0 +1,82 @@
+[
+ {
+  "id": "official-10261",
+  "name": "10261 Roller Coaster",
+  "code": "v1.MTAyNjEgUm9sbGVyIENvYXN0ZXI.Z1AwKwAwKwCrECrGrlHrlHrlHrlHrlHrlFrlCrwAwCrwFHHGGrFrCrCrFGErEACrACrECrECrECrECrE"
+ },
+ {
+  "id": "official-60421",
+  "name": "60421 Robot World Roller-Coaster Park",
+  "code": "v1.NjA0MjEgUm9ib3QgV29ybGQgUm9sbGVyLUNvYXN0ZXIgUGFyaw.Z4AwAwAwAwAwCrwCrwGrlHrlFrlDrDrDrDrDrDr"
+ },
+ {
+  "id": "official-60501",
+  "name": "60501 Lava Land Amusement Park",
+  "code": "v1.NjA1MDEgTGF2YSBMYW5kIEFtdXNlbWVudCBQYXJr.Z5AwAwAwAwAwCrwCrwGrlHrlFrlDrDrDrDrDrDr"
+ },
+ {
+  "id": "official-10303",
+  "name": "10303 Loop Coaster",
+  "code": "v1.MTAzMDMgTG9vcCBDb2FzdGVy.Kt-2.86BJh77.5x20t2.86DrDrMAKKGrLGGrLGIIrGrLHGIIrIIrADCECBACr"
+ },
+ {
+  "id": "famous-revolution",
+  "name": "Revolution (Six Flags Magic Mountain)",
+  "code": "v1.UmV2b2x1dGlvbiAoU2l4IEZsYWdzIE1hZ2ljIE1vdW50YWluKSwgaW4gTEVHTw.KwKwCrwGrlHrlHrlHrlHrlHrlHrlHrlFrlCwFGCECECFHHHHGAIIrIIrKCrKKACrwKwKwKwKwKwKwKwKwKwKwCrw"
+ },
+ {
+  "id": "famous-big-thunder",
+  "name": "Big Thunder Mountain",
+  "code": "v1.QmlnIFRodW5kZXIgTW91bnRhaW4sIGluIExFR08.Z1KwKwGrlHrlFrlCwAwCwEECrKKACrEKCrCrEEEKKKCCGrlHrlHrlFrlKwKwCrwAwCrwEEKDrDrDrDrDrDrKKKKKCrwKwKwAwCrwGrlHrlFrlCwECECCEEEEKKACrKKKCrwCrwAwCwKw"
+ },
+ {
+  "id": "famous-cyclone",
+  "name": "Coney Island Cyclone",
+  "code": "v1.Q29uZXkgSXNsYW5kIEN5Y2xvbmUsIGluIExFR08.Z1KwKwGrlHrlHrlHrlHrlFrlCwCwFHHHHGGrFrCrCrFGErErCCEEKKCKKKC"
+ },
+ {
+  "id": "famous-big-one",
+  "name": "The Big One (Blackpool)",
+  "code": "v1.VGhlIEJpZyBPbmUgKEJsYWNrcG9vbCksIGluIExFR08.KwKwGrlHrlHrlHrlHrlHrlHrlHrlFrlAwCrwFHHHHHHHGKGrHrHrHrHrFrFHHHHGKGrHrHrFrCrCrFHHGKGrHrFrFHGKGrFrFGKGrFrFGGrFrKwFGCKKAKwKwKwKwCwKwKwKwKwCw"
+ },
+ {
+  "id": "wild-mouse",
+  "name": "Wild mouse",
+  "code": "v1.V2lsZCBtb3VzZQ.KwKwGrlHrlHrlHrlFrlAwCwCwECrCrECCECrCrEFHGCrKKKAAAAAACrKwKwKwKwKwKwKwKwAwCrwCrw"
+ },
+ {
+  "id": "compact",
+  "name": "Shelf starter",
+  "code": "v1.U2hlbGYgc3RhcnRlcg.GrlFrlCwCwFGCC"
+ },
+ {
+  "id": "lift-drop",
+  "name": "Lift hill and drop",
+  "code": "v1.TGlmdCBoaWxsIGFuZCBkcm9w.GrlHrlFrlFHGCCKKKAwAwAwAwCwCw"
+ },
+ {
+  "id": "crossover",
+  "name": "Crossover",
+  "code": "v1.Q3Jvc3NvdmVy.GrlHrlFrlCwCwFGCCrACrDrDrC"
+ },
+ {
+  "id": "camelbacks",
+  "name": "Camelback hills",
+  "code": "v1.Q2FtZWxiYWNrIGhpbGxz.GrlHrlHrlFrlCwCwFHGErEErEEECCKKKAAAAA"
+ },
+ {
+  "id": "helix",
+  "name": "Drop into a spiral",
+  "code": "v1.RHJvcCBpbnRvIGEgc3BpcmFs.GrlHrlHrlFrlFGDrDrDrCrECCKwKwKwKwKwKwCwCw"
+ },
+ {
+  "id": "launch-loop",
+  "name": "Launch into a loop",
+  "code": "v1.TGF1bmNoIGludG8gYSBsb29w.KwKwKaAIIrIIrKKCACKwKwKwKwKwAwCwCw"
+ },
+ {
+  "id": "tight-loop",
+  "name": "Elevator and loop",
+  "code": "v1.RWxldmF0b3IgYW5kIGxvb3A.Jh39FHHHGIIrIIrEEECACKwKwKwKwKwKwKwAwBwCwCw"
+ }
+]

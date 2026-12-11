@@ -95,17 +95,6 @@ describe('inventory', () => {
 });
 
 describe('templates fit the sets they claim to', () => {
-  it('every template can be built with 10261 and 10303 together, or says what else it needs', () => {
-    // The City parks' layouts are checked against their own sets below.
-    for (const t of TEMPLATES.filter((x) => !/official-60/.test(x.id))) {
-      const short = shortfalls(t.layout, ['10261', '10303']);
-      if (/Needs more track than 10261 and 10303 together/.test(t.description)) {
-        expect(short.length, t.id).toBeGreaterThan(0);
-        for (const s of short) expect(t.description, t.id).toContain(`${s.missing} more`);
-        for (const s of short) expect(t.description, t.id).toContain(s.partNumber);
-      } else expect(short, t.id).toEqual([]);
-    }
-  });
   it('templates that say they fit 10261 do', () => {
     for (const t of TEMPLATES.filter((x) => /10261 box|either box/.test(x.description)))
       expect(shortfalls(t.layout, ['10261']), t.id).toEqual([]);

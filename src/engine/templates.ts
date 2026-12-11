@@ -157,7 +157,7 @@ export const TEMPLATES: Template[] = [
     id: 'famous-revolution',
     name: 'Revolution (Six Flags Magic Mountain), in LEGO',
     description:
-      "After the 1976 Schwarzkopf coaster, the first modern coaster with a vertical loop: a chain lift, three curving dives that each drop further, a run down into the loop, then a turn and a long run home. Simplified: the dives are turns and small drops, the lift is taller than the real one's share so the train still has speed for the loop after the curves, and the final helix is left out. Drive wheels on the run home stand in for the brakes. 112 × 184 studs, 54 bricks tall. Needs more track than 10261 and 10303 together: 3 more steep pieces (26561) and 2 more straight 16s (25059).",
+      "After the 1976 Schwarzkopf coaster, the first modern coaster with a vertical loop: a chain lift, three curving dives that each drop further, a run down into the loop, then a turn and a long run home. Simplified: the dives are turns and small drops, the lift is taller than the real one's share so the train still has speed for the loop after the curves, and the final helix is left out. Drive wheels on the run home stand in for the brakes. 112 × 184 studs, 54 bricks tall.",
     layout: {
       name: 'Revolution (Six Flags Magic Mountain), in LEGO',
       style: '10303',
@@ -185,7 +185,7 @@ export const TEMPLATES: Template[] = [
     id: 'famous-big-thunder',
     name: 'Big Thunder Mountain, in LEGO',
     description:
-      "Follows the Magic Kingdom layout, traced from OpenStreetMap (via ThemePark Atlas): from the station the first lift climbs, the track wanders round the west side, the second lift climbs through the middle, a loop over the top leads into the 540° downhill helix in the centre, then up to the third lift, a loop out to the east and one round the bottom back to the station. Drive wheels on the flat track before and after the lifts, and round the last loop, stand in for the ride's extra chains and brakes. Simplified: every curve is a 90° LEGO curve, and the third lift sits east of the first rather than just west of it. 160 × 152 studs, 24 bricks tall. Needs more track than 10261 and 10303 together: 11 more straight 16s (25059), 3 more 90° curves (25061), 4 more small ramps (34738) and 3 more rising curves (80566).",
+      "Follows the Magic Kingdom layout, traced from OpenStreetMap (via ThemePark Atlas): from the station the first lift climbs, the track wanders round the west side, the second lift climbs through the middle, a loop over the top leads into the 540° downhill helix in the centre, then up to the third lift, a loop out to the east and one round the bottom back to the station. Drive wheels on the flat track before and after the lifts, and round the last loop, stand in for the ride's extra chains and brakes. Simplified: every curve is a 90° LEGO curve, and the third lift sits east of the first rather than just west of it. 160 × 152 studs, 24 bricks tall.",
     layout: {
       name: 'Big Thunder Mountain, in LEGO',
       style: '10261',
@@ -272,7 +272,7 @@ export const TEMPLATES: Template[] = [
     atlasId: 'blackpool_pleasure_beach_resort/the_big_one',
     name: 'The Big One (Blackpool), in LEGO',
     description:
-      "Follows the real ride: the plan is traced from OpenStreetMap (via ThemePark Atlas) and the heights from a ride recorded with Coaster Logger. One chain lift heads away from the station, a right turn takes it into the big drop, then it runs free: a hill about 70% as tall as the lift, the turnaround up in the air, three more hills each lower than the last, and a fourth with the mid-course brake run along its top. Then round the back of the park and through the final brakes into the station. Simplified: the right turn comes at the crest, because LEGO steep track can't turn; every curve is a 90° LEGO curve; the later hills are lower than the real ones and the rising 360° turn is left out, because a LEGO train loses more speed in curves. 152 × 408 studs, 54 bricks tall. Needs more track than 10261 and 10303 together: 20 more steep pieces (26561), 6 more upper large ramps (26560), 4 more lower large ramps (26559) and 5 more straight 16s (25059).",
+      "Follows the real ride: the plan is traced from OpenStreetMap (via ThemePark Atlas) and the heights from a ride recorded with Coaster Logger. One chain lift heads away from the station, a right turn takes it into the big drop, then it runs free: a hill about 70% as tall as the lift, the turnaround up in the air, three more hills each lower than the last, and a fourth with the mid-course brake run along its top. Then round the back of the park and through the final brakes into the station. Simplified: the right turn comes at the crest, because LEGO steep track can't turn; every curve is a 90° LEGO curve; the later hills are lower than the real ones and the rising 360° turn is left out, because a LEGO train loses more speed in curves. 152 × 408 studs, 54 bricks tall.",
     layout: {
       name: 'The Big One (Blackpool), in LEGO',
       style: '10303',

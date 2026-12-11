@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import type { Layout, PlacedPiece } from './engine/layout';
 import { DEFAULT_PARAMS, type SimParams } from './engine/sim';
 import { decodeLayout, encodeLayout } from './engine/export';
-import { TEMPLATES } from './engine/templates';
+import { EMPTY_LAYOUT, TEMPLATES } from './engine/templates';
 import { PIECES, type PieceId } from './engine/pieces';
 import type { TrackStyle } from './engine/style';
 
@@ -77,9 +77,26 @@ interface EditorState {
   showToast: (message: string) => void;
 }
 
+/** Takes the layout out of the address once it's loaded, so a reload keeps your edits (they're saved
+ * in this browser) instead of going back to the link's layout. */
+function clearAddress(param?: string) {
+  const url = new URL(location.href);
+  url.hash = '';
+  if (param) url.searchParams.delete(param);
+  history.replaceState(null, '', url.pathname + url.search);
+}
+
 function initialLayout(): Layout {
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('new')) {
+    // "Start from scratch" on the landing page.
+    clearAddress('new');
+    return structuredClone(EMPTY_LAYOUT);
+  }
   const fromHash = typeof location !== 'undefined' && location.hash.length > 1 ? decodeLayout(location.hash.slice(1)) : null;
-  if (fromHash) return fromHash;
+  if (fromHash) {
+    clearAddress();
+    return fromHash;
+  }
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {

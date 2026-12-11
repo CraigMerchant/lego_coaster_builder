@@ -11,3 +11,16 @@
   for = "/models/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# The editor is at /editor/ (editor/index.html); Netlify serves /editor from it as well.
+
+# The landing page's pictures and hero video only change with a new build.
+[[headers]]
+  for = "/layouts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/hero.*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

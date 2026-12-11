@@ -6,10 +6,14 @@ A browser-based designer for roller coasters built from the official LEGO coaste
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
+npm run dev      # http://localhost:5173 (landing page); the editor is at /editor/
 npm test         # geometry, simulation and export tests
 npm run build    # production build in dist/
 ```
+
+There are two pages. `/` is the landing page (`index.html`, with `src/landing/`): plain HTML that search engines can read, with a gallery of the starting layouts, and only a little script. `/editor/` is the editor (`editor/index.html`, the React app). Old links to `/` with a layout (`#v1.…`), `?atlas=` or `?profile=` are sent on to `/editor/`. The editor's logo goes back to `/`, which offers to carry on with the layout saved in the browser.
+
+The landing page's gallery is generated from the templates, so it can't drift from the editor: after changing a template, run `node scripts/make_landing.mjs` (rewrites the gallery in `index.html` and `scripts/landing-data.json`), then with a build being served (`npm run build && npx vite preview --port 4173`) run `python3 scripts/make_landing_images.py` for the pictures and `python3 scripts/make_hero_video.py` for the hero video and still (one lap of 10261, recorded frame by frame with the editor's `?capture` mode; it takes about 20 minutes with software rendering).
 
 ## What works
 
@@ -113,5 +117,7 @@ Keep `docs/instructions/` (the LEGO building instructions and the Studio models)
 `netlify.toml` builds the app as a static site, and `.github/workflows/ci.yml` runs lint, tests and the build on each push.
 
 Link previews: `index.html` has Open Graph and X/Twitter tags pointing at `https://coasterbrickbuilder.themeparkatlas.app/`, with the card in `public/og-image.jpg` (1200 × 630). If the domain changes, change it in those tags (preview images need a full URL). To remake the card after the look changes, serve a build (`npm run build && npx vite preview --port 4173`) and run `python3 scripts/make_og_image.py`; its layout is `scripts/og/card.html`.
+
+Search: the landing page has a description, structured data (web app and FAQ), `public/sitemap.xml` and `public/robots.txt`, all pointing at the same domain.
 
 LEGO® is a trademark of the LEGO Group, which does not sponsor, authorise or endorse this project.

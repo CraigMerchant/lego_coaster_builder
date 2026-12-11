@@ -188,6 +188,10 @@ button.chip-button {
 .brand img {
   display: block;
 }
+a.brand {
+  color: inherit;
+  text-decoration: none;
+}
 .name-field {
   flex: 1;
   max-width: 360px;
@@ -682,6 +686,111 @@ button.chip-button {
   }
 }
 
+.small-screen-note,
+.view-buttons .phone-only {
+  display: none;
+}
+
+/* ---- Phones: the 3D view first, everything else below it ------------------------------ */
+
+@media (max-width: 700px), (max-height: 500px) and (max-width: 1000px) {
+  .app {
+    grid-template-rows: auto auto auto auto auto auto;
+    grid-template-areas: 'top' 'stage' 'note' 'strip' 'palette' 'inspector';
+  }
+  .stage {
+    height: 62svh;
+    min-height: 300px;
+  }
+  .small-screen-note {
+    display: block;
+    grid-area: note;
+    margin: 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    background: var(--tint);
+    border-bottom: 1px solid var(--line);
+  }
+  /* Logo and name on one line, the actions on one line under it that scrolls sideways. */
+  .app .topbar {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    padding: 8px 12px;
+  }
+  .brand span {
+    display: none;
+  }
+  .app .name-field {
+    min-width: 0;
+    flex: 1 1 auto;
+    max-width: none;
+  }
+  .name-field input {
+    font-size: 0.95rem;
+    padding: 5px 6px;
+  }
+  .app .topbar-actions {
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    min-width: 0;
+    padding-bottom: 2px;
+  }
+  .app .template-picker select {
+    max-width: 160px;
+  }
+  .topbar-actions button,
+  .template-picker select {
+    padding: 5px 9px;
+    font-size: 13px;
+  }
+  .undo-redo {
+    display: none;
+  }
+  .view-buttons {
+    top: 8px !important;
+    right: 8px !important;
+    left: 8px;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px !important;
+  }
+  .view-buttons button {
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+  .view-buttons .phone-only {
+    display: inline-block;
+  }
+  .ride-hud {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 6px 10px;
+  }
+  .ride-hud strong {
+    font-size: 17px;
+  }
+  .ride-hud .ride-views {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
+/* A phone on its side: the view takes the screen, the rest scrolls up under it. */
+@media (max-height: 500px) and (max-width: 1000px) {
+  .stage {
+    height: calc(100svh - 52px);
+  }
+  .small-screen-note {
+    display: none;
+  }
+}
+
 .style-pick {
   display: flex;
   flex-direction: column;
@@ -910,6 +1019,7 @@ button.chip-button {
 /* Design one for me */
 .design-dialog {
   width: min(440px, 92vw);
+  box-sizing: border-box;
   border: none;
   border-radius: 10px;
   padding: 18px 20px;
@@ -928,6 +1038,7 @@ button.chip-button {
   font-size: 18px;
 }
 .design-dialog fieldset {
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: 6px;
   margin: 12px 0;
@@ -936,7 +1047,7 @@ button.chip-button {
   gap: 4px;
 }
 .design-dialog .footprint {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
 }
 .design-dialog .footprint p {
@@ -949,6 +1060,8 @@ button.chip-button {
   font-size: 13px;
 }
 .design-dialog input[type="number"] {
+  width: 100%;
+  min-width: 0;
   font: inherit;
   padding: 4px 6px;
   border: 1px solid var(--line-strong);

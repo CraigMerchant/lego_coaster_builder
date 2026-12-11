@@ -2,11 +2,24 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Links made before the editor moved to /editor/ (shared layouts, ?atlas= and ?profile=) go
+      // straight there, before anything draws.
+      (function () {
+        var q = new URLSearchParams(location.search);
+        if (/^#v1\./.test(location.hash) || q.has('atlas') || q.has('profile'))
+          location.replace('/editor/' + location.search + location.hash);
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/atlas-logo.svg" />
     <meta name="theme-color" content="#24634f" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CoasterBrickBuilder: LEGO coaster layout designer</title>
-    <meta name="description" content="Design layouts with LEGO coaster track, check they close, and simulate whether the train makes it round." />
+    <title>CoasterBrickBuilder: LEGO roller coaster designer and track planner</title>
+    <meta
+      name="description"
+      content="Free LEGO roller coaster designer. Lay out track from 10261, 10303 and the City coaster sets, check it joins up, watch the train ride it, then get the parts list and a file for BrickLink Studio."
+    />
+    <link rel="preload" as="image" href="/hero.jpg" fetchpriority="high" />
     <!-- Link previews (Open Graph, and X/Twitter cards). Image URLs must be absolute: change the domain here if it moves. -->
     <link rel="canonical" href="https://coasterbrickbuilder.themeparkatlas.app/" />
     <meta property="og:type" content="website" />
@@ -24,9 +37,373 @@
     <meta name="twitter:description" content="Lay out track from the 10261, 10303 and City sets, check it joins up and watch the train go round." />
     <meta name="twitter:image" content="https://coasterbrickbuilder.themeparkatlas.app/og-image.jpg" />
     <meta name="twitter:image:alt" content="A red LEGO roller coaster layout in 3D beside the CoasterBrickBuilder name and logo" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CoasterBrickBuilder",
+        "url": "https://coasterbrickbuilder.themeparkatlas.app/",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any (runs in a web browser)",
+        "description": "A free LEGO roller coaster designer: lay out track from the 10261, 10303, 60421 and 60501 sets, check it joins up, simulate the train, and export a parts list and an LDraw file for BrickLink Studio.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "isPartOf": { "@type": "WebSite", "name": "ThemePark Atlas", "url": "https://themeparkatlas.app/" }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I build these layouts with real LEGO?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Every piece is a real LEGO coaster track part, and the parts list shows which you already have in 10261, 10303, 60421 or 60501 and which you'd need to buy. Supports, the lift chain and drive wheels are listed too." }
+          },
+          {
+            "@type": "Question",
+            "name": "Which LEGO roller coaster sets does it support?",
+            "acceptedAnswer": { "@type": "Answer", "text": "10261 Roller Coaster, 10303 Loop Coaster, 60421 Robot World Roller-Coaster Park and 60501 Lava Land, including the loops, the 10303 elevator and the rising curves." }
+          },
+          {
+            "@type": "Question",
+            "name": "Will my train really make it round?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The simulation follows the track's real shape, with friction matched to filmed runs of 10261 and 10303, so it's a good guide. It also shows how much more friction a layout can take before the train stalls." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I open my design in BrickLink Studio?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Download the layout as an LDraw file and open it in BrickLink Studio, LDCad or any LDraw program. You can also download a BrickLink wanted list or a Rebrickable parts list." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is CoasterBrickBuilder free?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. It runs in your browser with no account. Your layouts are saved in your browser, and a share link opens one for anyone." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is CoasterBrickBuilder made by LEGO?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. It's an independent fan project and part of ThemePark Atlas. LEGO is a trademark of the LEGO Group, which does not sponsor, authorise or endorse this site." }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <header class="site-header">
+      <a class="site-brand" href="/">
+        <img src="/atlas-logo.svg" width="32" height="32" alt="" />
+        <span class="site-name">CoasterBrickBuilder</span>
+      </a>
+      <span class="site-part">part of <a href="https://themeparkatlas.app/">ThemePark Atlas</a></span>
+      <nav class="site-nav" aria-label="On this page">
+        <a href="#layouts">Layouts</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">Questions</a>
+      </nav>
+      <a class="button primary header-cta" href="/editor/"><span>Open<span class="wide-only"> the</span> editor</span></a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-text">
+          <h1>Design LEGO roller coasters that really run</h1>
+          <p class="lede">
+            CoasterBrickBuilder is a free LEGO roller coaster designer. Lay out track from 10261 Roller Coaster, 10303
+            Loop Coaster and the City coaster parks, check it joins up with nothing in the way, and watch the train ride it
+            before you build a single piece.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" id="start-10261" href="/editor/#v1.MTAyNjEgUm9sbGVyIENvYXN0ZXI.Z1AwKwAwKwCrECrGrlHrlHrlHrlHrlHrlFrlCrwAwCrwFHHGGrFrCrCrFGErEACrACrECrECrECrECrE">Start with a ready-made coaster</a>
+            <a class="button" href="/editor/?new">Start from scratch</a>
+            <a class="text-link" href="#layouts">Browse the layouts</a>
+          </div>
+          <div class="continue" id="continue" hidden>
+            <div>
+              <p class="continue-title">Carry on with <span id="continue-name">your coaster</span></p>
+              <p class="continue-facts" id="continue-facts"></p>
+            </div>
+            <a class="button" href="/editor/">Continue</a>
+          </div>
+        </div>
+        <figure class="hero-media">
+          <img
+            class="hero-poster"
+            src="/hero.jpg"
+            width="1200"
+            height="900"
+            fetchpriority="high"
+            alt="The 10261 Roller Coaster layout in 3D, with its chain lift, drops and twisting curves"
+          />
+          <video class="hero-video" muted loop playsinline preload="none" aria-hidden="true" data-src="/hero.mp4"></video>
+        </figure>
+      </section>
+
+      <section class="layouts" id="layouts" aria-labelledby="layouts-title">
+        <h2 id="layouts-title">Pick a layout to start from</h2>
+        <p class="section-lede">Every one runs in the editor as it is. Change a piece and see what happens, or start from an empty station.</p>
+      <!-- GALLERY:START (generated by scripts/make_landing.mjs) -->
+      <section class="layout-group" aria-labelledby="g-official">
+        <h3 id="g-official">The official sets</h3>
+        <p class="group-blurb">The layouts in the instructions, piece for piece.</p>
+        <ul class="layout-grid">
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.MTAyNjEgUm9sbGVyIENvYXN0ZXI.Z1AwKwAwKwCrECrGrlHrlHrlHrlHrlHrlFrlCrwAwCrwFHHGGrFrCrCrFGErEACrACrECrECrECrECrE">
+            <img src="/layouts/official-10261.jpg" width="560" height="350" loading="lazy" decoding="async" alt="10261 Roller Coaster: the layout in 3D" />
+            <h4>10261 Roller Coaster</h4>
+          </a>
+          <p class="layout-facts">Chain lift · 42 pieces · 40 cm tall · 23 s a lap</p>
+        </li>
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.MTAzMDMgTG9vcCBDb2FzdGVy.Kt-2.86BJh77.5x20t2.86DrDrMAKKGrLGGrLGIIrGrLHGIIrIIrADCECBACr">
+            <img src="/layouts/official-10303.jpg" width="560" height="350" loading="lazy" decoding="async" alt="10303 Loop Coaster: the layout in 3D" />
+            <h4>10303 Loop Coaster</h4>
+          </a>
+          <p class="layout-facts">Elevator · 2 loops · 30 pieces · 74 cm tall · 20 s a lap</p>
+        </li>
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.NjA0MjEgUm9ib3QgV29ybGQgUm9sbGVyLUNvYXN0ZXIgUGFyaw.Z4AwAwAwAwAwCrwCrwGrlHrlFrlDrDrDrDrDrDr">
+            <img src="/layouts/official-60421.jpg" width="560" height="350" loading="lazy" decoding="async" alt="60421 Robot World Roller-Coaster Park: the layout in 3D" />
+            <h4>60421 Robot World Roller-Coaster Park</h4>
+          </a>
+          <p class="layout-facts">Pushed by hand · 16 pieces · 17 cm tall · 12 s a lap</p>
+        </li>
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.NjA1MDEgTGF2YSBMYW5kIEFtdXNlbWVudCBQYXJr.Z5AwAwAwAwAwCrwCrwGrlHrlFrlDrDrDrDrDrDr">
+            <img src="/layouts/official-60501.jpg" width="560" height="350" loading="lazy" decoding="async" alt="60501 Lava Land Amusement Park: the layout in 3D" />
+            <h4>60501 Lava Land Amusement Park</h4>
+          </a>
+          <p class="layout-facts">Pushed by hand · 16 pieces · 17 cm tall · 12 s a lap</p>
+        </li>
+        </ul>
+      </section>
+      <section class="layout-group" aria-labelledby="g-famous">
+        <h3 id="g-famous">Famous coasters in LEGO</h3>
+        <p class="group-blurb">Real rides rebuilt with LEGO track, with a link to each one on ThemePark Atlas.</p>
+        <ul class="layout-grid">
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.UmV2b2x1dGlvbiAoU2l4IEZsYWdzIE1hZ2ljIE1vdW50YWluKSwgaW4gTEVHTw.KwKwCrwGrlHrlHrlHrlHrlHrlHrlHrlFrlCwFGCECECFHHHHGAIIrIIrKCrKKACrwKwKwKwKwKwKwKwKwKwKwCrw">
+            <img src="/layouts/famous-revolution.jpg" width="560" height="350" loading="lazy" decoding="async" alt="Revolution (Six Flags Magic Mountain): the layout in 3D" />
+            <h4>Revolution (Six Flags Magic Mountain)</h4>
+          </a>
+          <p class="layout-facts">Chain lift · 1 loop · 48 pieces · 52 cm tall · 28 s a lap</p>
+          <p class="layout-real"><a href="https://themeparkatlas.app/parks/six_flags_magic_mountain/rides/the_great_american_revolution">See the real ride on ThemePark Atlas</a></p>
+        </li>
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.QmlnIFRodW5kZXIgTW91bnRhaW4sIGluIExFR08.Z1KwKwGrlHrlFrlCwAwCwEECrKKACrEKCrCrEEEKKKCCGrlHrlHrlFrlKwKwCrwAwCrwEEKDrDrDrDrDrDrKKKKKCrwKwKwAwCrwGrlHrlFrlCwECECCEEEEKKACrKKKCrwCrwAwCwKw">
+            <img src="/layouts/famous-big-thunder.jpg" width="560" height="350" loading="lazy" decoding="async" alt="Big Thunder Mountain: the layout in 3D" />
+            <h4>Big Thunder Mountain</h4>
+          </a>
+          <p class="layout-facts">Chain lift · 80 pieces · 23 cm tall · 48 s a lap</p>
+          <p class="layout-real"><a href="https://themeparkatlas.app/parks/magic_kingdom_park/rides/big_thunder_mountain_railroad_401">See the real ride on ThemePark Atlas</a></p>
+        </li>
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.Q29uZXkgSXNsYW5kIEN5Y2xvbmUsIGluIExFR08.Z1KwKwGrlHrlHrlHrlHrlFrlCwCwFHHHHGGrFrCrCrFGErErCCEEKKCKKKC">
+            <img src="/layouts/famous-cyclone.jpg" width="560" height="350" loading="lazy" decoding="async" alt="Coney Island Cyclone: the layout in 3D" />
+            <h4>Coney Island Cyclone</h4>
+          </a>
+          <p class="layout-facts">Chain lift · 35 pieces · 35 cm tall · 19 s a lap</p>
+          <p class="layout-real"><a href="https://themeparkatlas.app/parks/luna_park_coney_island/rides/coney_island_cyclone">See the real ride on ThemePark Atlas</a></p>
+        </li>
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.VGhlIEJpZyBPbmUgKEJsYWNrcG9vbCksIGluIExFR08.KwKwGrlHrlHrlHrlHrlHrlHrlHrlFrlAwCrwFHHHHHHHGKGrHrHrHrHrFrFHHHHGKGrHrHrFrCrCrFHHGKGrHrFrFHGKGrFrFGKGrFrFGGrFrKwFGCKKAKwKwKwKwCwKwKwKwKwCw">
+            <img src="/layouts/famous-big-one.jpg" width="560" height="350" loading="lazy" decoding="async" alt="The Big One (Blackpool): the layout in 3D" />
+            <h4>The Big One (Blackpool)</h4>
+          </a>
+          <p class="layout-facts">Chain lift · 82 pieces · 52 cm tall · 29 s a lap</p>
+          <p class="layout-real"><a href="https://themeparkatlas.app/parks/blackpool_pleasure_beach_resort/rides/the_big_one">See the real ride on ThemePark Atlas</a></p>
+        </li>
+        </ul>
+      </section>
+      <section class="layout-group" aria-labelledby="g-ideas">
+        <h3 id="g-ideas">Ideas to start from</h3>
+        <p class="group-blurb">Small layouts to change and make your own.</p>
+        <ul class="layout-grid">
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.V2lsZCBtb3VzZQ.KwKwGrlHrlHrlHrlFrlAwCwCwECrCrECCECrCrEFHGCrKKKAAAAAACrKwKwKwKwKwKwKwKwAwCrwCrw">
+            <img src="/layouts/wild-mouse.jpg" width="560" height="350" loading="lazy" decoding="async" alt="Wild mouse: the layout in 3D" />
+            <h4>Wild mouse</h4>
+          </a>
+          <p class="layout-facts">Chain lift · 45 pieces · 29 cm tall · 25 s a lap</p>
+        </li>
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.U2hlbGYgc3RhcnRlcg.GrlFrlCwCwFGCC">
+            <img src="/layouts/compact.jpg" width="560" height="350" loading="lazy" decoding="async" alt="Shelf starter: the layout in 3D" />
+            <h4>Shelf starter</h4>
+          </a>
+          <p class="layout-facts">Chain lift · 8 pieces · 12 cm tall · 9 s a lap</p>
+        </li>
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.TGlmdCBoaWxsIGFuZCBkcm9w.GrlHrlFrlFHGCCKKKAwAwAwAwCwCw">
+            <img src="/layouts/lift-drop.jpg" width="560" height="350" loading="lazy" decoding="async" alt="Lift hill and drop: the layout in 3D" />
+            <h4>Lift hill and drop</h4>
+          </a>
+          <p class="layout-facts">Chain lift · 17 pieces · 17 cm tall · 12 s a lap</p>
+        </li>
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.Q3Jvc3NvdmVy.GrlHrlFrlCwCwFGCCrACrDrDrC">
+            <img src="/layouts/crossover.jpg" width="560" height="350" loading="lazy" decoding="async" alt="Crossover: the layout in 3D" />
+            <h4>Crossover</h4>
+          </a>
+          <p class="layout-facts">Chain lift · 14 pieces · 17 cm tall · 12 s a lap</p>
+        </li>
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.Q2FtZWxiYWNrIGhpbGxz.GrlHrlHrlFrlCwCwFHGErEErEEECCKKKAAAAA">
+            <img src="/layouts/camelbacks.jpg" width="560" height="350" loading="lazy" decoding="async" alt="Camelback hills: the layout in 3D" />
+            <h4>Camelback hills</h4>
+          </a>
+          <p class="layout-facts">Chain lift · 25 pieces · 23 cm tall · 13 s a lap</p>
+        </li>
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.RHJvcCBpbnRvIGEgc3BpcmFs.GrlHrlHrlFrlFGDrDrDrCrECCKwKwKwKwKwKwCwCw">
+            <img src="/layouts/helix.jpg" width="560" height="350" loading="lazy" decoding="async" alt="Drop into a spiral: the layout in 3D" />
+            <h4>Drop into a spiral</h4>
+          </a>
+          <p class="layout-facts">Chain lift · 21 pieces · 23 cm tall · 16 s a lap</p>
+        </li>
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.TGF1bmNoIGludG8gYSBsb29w.KwKwKaAIIrIIrKKCACKwKwKwKwKwAwCwCw">
+            <img src="/layouts/launch-loop.jpg" width="560" height="350" loading="lazy" decoding="async" alt="Launch into a loop: the layout in 3D" />
+            <h4>Launch into a loop</h4>
+          </a>
+          <p class="layout-facts">Accelerator · 1 loop · 21 pieces · 19 cm tall · 6 s a lap</p>
+        </li>
+        <li class="layout-card">
+          <a class="layout-link" href="/editor/#v1.RWxldmF0b3IgYW5kIGxvb3A.Jh39FHHHGIIrIIrEEECACKwKwKwKwKwKwKwAwBwCwCw">
+            <img src="/layouts/tight-loop.jpg" width="560" height="350" loading="lazy" decoding="async" alt="Elevator and loop: the layout in 3D" />
+            <h4>Elevator and loop</h4>
+          </a>
+          <p class="layout-facts">Elevator · 1 loop · 26 pieces · 37 cm tall · 16 s a lap</p>
+        </li>
+        <li class="layout-card scratch">
+          <a class="layout-link" href="/editor/?new">
+            <span class="scratch-mark" aria-hidden="true"></span>
+            <h4>Start from scratch</h4>
+          </a>
+          <p class="layout-facts">An empty station and the pieces from the sets you own.</p>
+        </li>
+        </ul>
+      </section>
+      <!-- GALLERY:END -->
+      </section>
+
+      <section class="how" id="how" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <ol class="steps">
+          <li>
+            <h3>Lay the track</h3>
+            <p>
+              Add straights, curves, ramps, loops and lifts from the sets you own. Pieces join on at the open end, as they do
+              in the real track, and the editor counts what you have left.
+            </p>
+          </li>
+          <li>
+            <h3>Check it works</h3>
+            <p>
+              See at once whether the circuit joins back up, where track or supports would clash, and whether the train makes
+              it round, with its speed and the forces on the riders all the way along.
+            </p>
+          </li>
+          <li>
+            <h3>Build it</h3>
+            <p>
+              Get a parts list showing what you're missing, a BrickLink wanted list, and an LDraw file to open in BrickLink
+              Studio, with the supports, lift chain and drive wheels included.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="features" aria-labelledby="features-title">
+        <h2 id="features-title">Everything a LEGO coaster needs</h2>
+        <ul class="feature-list">
+          <li>
+            <h3>Ride along</h3>
+            <p>From the front seat, head-on looking back at the riders, following behind, or from any angle as it goes, with the speed it would be at full size.</p>
+          </li>
+          <li>
+            <h3>Lifts and launches</h3>
+            <p>Chain lifts, the 10303 elevator, drive wheels, and a motorised accelerator that fires the train out of the station.</p>
+          </li>
+          <li>
+            <h3>Physics matched to the real sets</h3>
+            <p>Friction comes from filmed runs of 10261 and 10303, so a layout that gets round here should get round on your table.</p>
+          </li>
+          <li>
+            <h3>Supports worked out for you</h3>
+            <p>Columns under every joint, and bridges where they'd land on lower track, all in the parts list and the Studio file.</p>
+          </li>
+          <li>
+            <h3>Design one for me</h3>
+            <p>Choose the kind of ride you want and get three layouts built from the pieces you own.</p>
+          </li>
+          <li>
+            <h3>Share a link</h3>
+            <p>Copy a link and anyone can open your layout, ride it and build it. Your layouts stay saved in your browser.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="atlas" aria-labelledby="atlas-title">
+        <div>
+          <h2 id="atlas-title">From real rides to LEGO</h2>
+          <p>
+            CoasterBrickBuilder is part of ThemePark Atlas, a guide to theme parks, their rides and roller coasters around the
+            world. Find a coaster you love there, then build your own here.
+          </p>
+        </div>
+        <a class="button" href="https://themeparkatlas.app/">Explore ThemePark Atlas</a>
+      </section>
+
+      <section class="faq" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Questions</h2>
+        <dl>
+          <div>
+            <dt>Can I build these layouts with real LEGO?</dt>
+            <dd>Yes. Every piece is a real LEGO coaster track part, and the parts list shows which you already have in 10261, 10303, 60421 or 60501 and which you'd need to buy. Supports, the lift chain and drive wheels are listed too.</dd>
+          </div>
+          <div>
+            <dt>Which LEGO roller coaster sets does it support?</dt>
+            <dd>10261 Roller Coaster, 10303 Loop Coaster, 60421 Robot World Roller-Coaster Park and 60501 Lava Land, including the loops, the 10303 elevator and the rising curves.</dd>
+          </div>
+          <div>
+            <dt>Will my train really make it round?</dt>
+            <dd>The simulation follows the track's real shape, with friction matched to filmed runs of 10261 and 10303, so it's a good guide. It also shows how much more friction a layout can take before the train stalls.</dd>
+          </div>
+          <div>
+            <dt>Can I open my design in BrickLink Studio?</dt>
+            <dd>Yes. Download the layout as an LDraw file and open it in BrickLink Studio, LDCad or any LDraw program. You can also download a BrickLink wanted list or a Rebrickable parts list.</dd>
+          </div>
+          <div>
+            <dt>Is CoasterBrickBuilder free?</dt>
+            <dd>Yes. It runs in your browser with no account. Your layouts are saved in your browser, and a share link opens one for anyone.</dd>
+          </div>
+          <div>
+            <dt>Is CoasterBrickBuilder made by LEGO?</dt>
+            <dd>No. It's an independent fan project and part of ThemePark Atlas. LEGO is a trademark of the LEGO Group, which does not sponsor, authorise or endorse this site.</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <img src="/atlas-logo.svg" width="28" height="28" alt="" />
+        <span class="site-name">CoasterBrickBuilder</span>
+      </div>
+      <nav class="footer-links" aria-label="ThemePark Atlas">
+        <a href="https://themeparkatlas.app/">ThemePark Atlas</a>
+        <a href="https://themeparkatlas.app/parks">Theme parks</a>
+        <a href="/editor/">Open the editor</a>
+      </nav>
+      <p class="credits">
+        Part shapes from the <a href="https://library.ldraw.org/">LDraw parts library</a> (CC BY 4.0). Set models by Ryan
+        Smith (10261) and inhong yoon (10303). The accelerator is after
+        <a href="https://www.youtube.com/watch?v=fCbMPoCJgdw">Masao Hidaka's design</a>.
+      </p>
+      <p class="credits">LEGO® is a trademark of the LEGO Group, which does not sponsor, authorise or endorse this site.</p>
+    </footer>
+
+    <script type="module" src="/src/landing/landing.ts"></script>
   </body>
 </html>

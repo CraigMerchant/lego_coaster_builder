@@ -4,7 +4,7 @@ import { bookmarkletCode, profileFromParam, rideNameFromRecording, saveProfile }
 import { useEditor } from "../store";
 import { loadCatalog, useLoadRide } from "./RealCoasters";
 
-const appUrl = () => `${location.origin}${import.meta.env.BASE_URL}`;
+const appUrl = () => `${location.origin}${import.meta.env.BASE_URL}editor/`;
 
 /**
  * A link to drag to the bookmarks bar. React won't render javascript: links, so the address is set

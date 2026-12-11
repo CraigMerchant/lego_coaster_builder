@@ -10,6 +10,7 @@ import { ColourLegend, rideStats, RideHud, speedColour } from './RideHud';
 import { cross, normalize, sub, type Vec3, type Transform, forwardOf, upOf, METRES_PER_LDU } from '../engine/math';
 import { useEditor } from '../store';
 import { type Model, type Models, useModelStatus, useModels } from '../three/models';
+import { reportLap, useFrameClock } from '../capture';
 import { partOriginInLocal } from '../engine/pieces';
 import { applyPoint, compose, type Mat3 } from '../engine/math';
 import { styleOf, type StyleDef } from '../engine/style';
@@ -82,8 +83,14 @@ function ViewButtons({ sim }: { sim: SimResult }) {
   const setTrackColours = useEditor((s) => s.setTrackColours);
   const maxG = useMemo(() => colourScale(sim, 'g'), [sim]);
   const canRide = sim.samples.length > 1;
+  const playing = useEditor((s) => s.playing);
+  const setPlaying = useEditor((s) => s.setPlaying);
   return (
     <div className="view-buttons">
+      {/* On a phone the test run's own button is far down the page. */}
+      <button className="quiet phone-only" onClick={() => setPlaying(!playing)} disabled={!canRide} aria-pressed={playing}>
+        {playing ? 'Stop train' : 'Run train'}
+      </button>
       <button className="quiet" onClick={fitView}>
         Fit view
       </button>
@@ -535,10 +542,13 @@ function Accelerators({ computed, models }: { computed: ComputedLayout; models: 
   );
   const spin = useRef(0);
   const tyreRefs = useRef<(THREE.Group | null)[]>([]);
+  const clock = useFrameClock();
   useFrame((_, dt) => {
     if (!playing) return;
+    const step = clock(dt);
+    if (step === null) return;
     // Shown much slower than the real tyres turn (over 1,500 rpm), so the eye can follow it.
-    spin.current += Math.min(dt, 0.05) * 12;
+    spin.current += step * 12;
     tyreRefs.current.forEach((g, k) => g && (g.rotation.y = (k % 2 ? 1 : -1) * spin.current));
   });
   const frame = models?.['accelframe'];
@@ -609,10 +619,15 @@ function ChainLifts({ computed, models }: { computed: ComputedLayout; models: Mo
   // Links are placed on the first frame after the loops change (the meshes exist by then), and
   // every frame while the train runs.
   const placed = useRef<ChainLoop[] | null>(null);
+  const clock = useFrameClock();
   useFrame((_, dt) => {
     if (placed.current !== loops) shift.current = 0;
     else if (!playing) return;
-    else shift.current += (Math.min(dt, 0.05) * liftSpeed) / METRES_PER_LDU;
+    else {
+      const step = clock(dt);
+      if (step === null) return;
+      shift.current += (step * liftSpeed) / METRES_PER_LDU;
+    }
     let all = true;
     loops.forEach((loop, i) => {
       if (meshes.current[i]) place(loop, meshes.current[i]!);
@@ -868,6 +883,8 @@ function Train({ sim, closed, models, style, elevators }: TrainProps) {
     rideStats.active = false;
   }, [sim, playing]);
 
+  const clock = useFrameClock();
+  reportLap(sim.completed ? sim.time : 0);
   useFrame((_, dt) => {
     if (!group.current) return;
     group.current.visible = playing && sim.samples.length > 1;
@@ -875,7 +892,8 @@ function Train({ sim, closed, models, style, elevators }: TrainProps) {
       carriageLift.clear();
       return;
     }
-    const step = Math.min(dt, 0.05);
+    const step = clock(dt);
+    if (step === null) return;
     t.current += step;
     // A closed circuit that gets round just keeps going: the next lap starts where this one ends,
     // with no pause at the station.
