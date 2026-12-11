@@ -250,6 +250,6 @@ for(var k=0;k<5000;k++){var dd=d0+k*4;while(j<i1&&cd[j]<dd)j++;if(cd[j]<dd)break
 var ls=((R.lifthills||{}).lifthills||[]).concat(((R.launches||{}).launches||[]).filter(function(l){return l.accelerating&&l.is_certain}));
 var L=ls.map(function(l){return Math.round(cd[ix(l.ts_from)]-d0)+'-'+Math.round(cd[ix(l.ts_to)]-d0)}).join('_');
 window.open(${JSON.stringify(appUrl)}+'?profile='+encodeURIComponent('cl1.'+id+'.'+L+'.'+out.join(',')),'_blank');
-}catch(e){alert('Brick Coaster Lab could not read this recording: '+e.message)}})()`;
+}catch(e){alert('CoasterBrickBuilder could not read this recording: '+e.message)}})()`;
   return 'javascript:' + encodeURIComponent(js.replace(/\n/g, ''));
 }

@@ -32,7 +32,7 @@ def recording_id(link):
 
 def fetch(rec_id):
     url = f'https://coasterlogger.app/api/public/view?id={rec_id}'
-    req = urllib.request.Request(url, headers={'User-Agent': 'BrickCoasterLab-profile-import'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'CoasterBrickBuilder-profile-import'})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.load(r)
 

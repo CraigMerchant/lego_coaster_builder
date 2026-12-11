@@ -74,8 +74,8 @@ function TopBar() {
   return (
     <header className="topbar">
       <div className="brand">
-        <BrandMark />
-        <span>Brick Coaster Lab</span>
+        <img src={`${import.meta.env.BASE_URL}atlas-logo.svg`} width="28" height="28" alt="" />
+        <span>CoasterBrickBuilder</span>
       </div>
       <label className="name-field">
         <span className="visually-hidden">Layout name</span>
@@ -127,14 +127,6 @@ function TopBar() {
 }
 
 /** Three stacked rails rising, drawn from the same orange as the track. */
-function BrandMark() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-      <path d="M2 22 C 8 22, 9 6, 14 6 S 20 14, 24 14" className="brand-rail" />
-      <path d="M2 22 L24 22" className="brand-ground" />
-    </svg>
-  );
-}
 
 function useKeyboardShortcuts() {
   useEffect(() => {

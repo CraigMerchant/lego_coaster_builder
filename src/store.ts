@@ -22,6 +22,7 @@ export interface LayoutSource {
   problems: string[];
 }
 
+// Storage keys keep the app's first name so layouts saved before the rename still load.
 const STORAGE_KEY = 'brick-coaster-lab:layout';
 const OWNED_KEY = 'brick-coaster-lab:owned-sets';
 const HISTORY_LIMIT = 200;
@@ -87,7 +88,7 @@ function initialLayout(): Layout {
   } catch {
     // Storage can be unavailable (private mode); fall back to a template.
   }
-  return structuredClone(TEMPLATES.find((t) => t.id === 'crossover')!.layout);
+  return structuredClone(TEMPLATES.find((t) => t.id === 'official-10261')!.layout);
 }
 
 function initialOwned(): string[] {

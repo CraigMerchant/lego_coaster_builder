@@ -1,4 +1,4 @@
-# Brick Coaster Lab
+# CoasterBrickBuilder
 
 A browser-based designer for roller coasters built from the official LEGO coaster rail pieces. Lay out track, check it joins back up with the station, simulate the train running through it, and take away a parts list or a file for BrickLink Studio.
 

@@ -22,7 +22,7 @@ const toV = (p: Vec3) => new THREE.Vector3(p[0] * S, p[1] * S, p[2] * S);
 
 const COLORS = {
   rail: '#F6B83C',
-  railSelected: '#1C2B3F',
+  railSelected: '#17342F',
   railClash: '#C91A09',
   sleeper: '#5B6770',
   chain: '#2B2F33',
@@ -32,8 +32,8 @@ const COLORS = {
   station: '#7D8C97',
   car: '#C91A09',
   carTrim: '#F4F4F4',
-  ground: '#C9D6DF',
-  end: '#1C2B3F',
+  ground: '#DCE0D5',
+  end: '#17342F',
 };
 
 interface Props {
@@ -52,8 +52,8 @@ export function Viewport({ computed, collisions, sim }: Props) {
         onPointerMissed={() => select(null)}
         gl={{ antialias: true }}
       >
-        <color attach="background" args={['#D6E2EA']} />
-        <hemisphereLight args={['#ffffff', '#8FA3B3', 1.1]} />
+        <color attach="background" args={['#ECEBE3']} />
+        <hemisphereLight args={['#ffffff', '#A3AE9F', 1.1]} />
         <directionalLight position={[40, 80, 30]} intensity={1.6} />
         <Scene computed={computed} collisions={collisions} sim={sim} />
       </Canvas>
@@ -143,8 +143,8 @@ function Scene({ computed, collisions, sim }: Props) {
         args={[400, 400]}
         cellSize={8}
         sectionSize={32}
-        cellColor="#AFC0CC"
-        sectionColor="#8FA3B3"
+        cellColor="#CDD3C8"
+        sectionColor="#AEB9AC"
         cellThickness={0.6}
         sectionThickness={1}
         fadeDistance={500}
@@ -1002,15 +1002,16 @@ const riderLogo = (() => {
     polygonOffsetFactor: -2,
     depthWrite: false,
   });
-  // 13 LDU across, facing forward (+x in the car's frame).
-  const geometry = new THREE.PlaneGeometry(13 * S, 13 * S);
+  // 12 LDU across, facing forward (+x in the car's frame).
+  const geometry = new THREE.PlaneGeometry(12 * S, 12 * S);
   geometry.rotateY(Math.PI / 2);
   return { material, geometry };
 })();
 
-/** In the rider model's frame (scene units): the torso's front face is at x = -8 LDU, chest height 41. */
+/** In the rider model's frame (scene units): the torso's front face is at x = -8 LDU; the logo sits
+ * mid-chest, clear of the neck. */
 function RiderLogo() {
-  return <mesh geometry={riderLogo.geometry} material={riderLogo.material} position={[-7.7 * S, 41 * S, 0]} />;
+  return <mesh geometry={riderLogo.geometry} material={riderLogo.material} position={[-7.7 * S, 37.5 * S, 0]} />;
 }
 /** The rider model sits in a 10303 car; nudges for the other cars' seats (scene units). */
 const RIDER_OFFSET: Record<string, THREE.Matrix4> = {};

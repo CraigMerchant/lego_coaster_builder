@@ -1,22 +1,28 @@
-/* Brick Coaster Lab
-   Palette: the pale blue of LEGO instruction booklets, navy ink, and Bright Light Orange
-   (the 10303 rail colour) used only for the track itself and the main action. */
+/* CoasterBrickBuilder
+   Palette and type from ThemePark Atlas (themeparkatlas.app): warm paper, deep green ink, the
+   Atlas green for actions and the bronze accent for warnings. DM Sans for text, Playfair Display
+   for the name and headings. The track colours in the 3D view stay those of the LEGO sets. */
 
 :root {
-  --booklet: #d6e2ea;
-  --booklet-deep: #c3d3de;
-  --paper: #f5f8fa;
-  --ink: #1c2b3f;
-  --ink-soft: #52627a;
-  --rail: #f6b83c;
-  --rail-deep: #d9951a;
-  --red: #c91a09;
-  --green: #237841;
-  --line: #b4c5d1;
-  --radius-s: 6px;
-  --radius-m: 10px;
+  --booklet: #f5f4ee;
+  --booklet-deep: #e9ece3;
+  --paper: #fffffc;
+  --ink: #17342f;
+  /* A touch darker than the Atlas muted grey-green (#71807a) so small text stays readable. */
+  --ink-soft: #5d6c66;
+  --rail: #24634f;
+  --rail-deep: #1b4d3d;
+  --accent: #a16d38;
+  --tint: #e9f0e9;
+  --red: #b3261e;
+  --green: #24634f;
+  --line: #dfe4d9;
+  --line-strong: #cfd8cd;
+  --radius-s: 5px;
+  --radius-m: 8px;
+  --serif: 'Playfair Display Variable', Georgia, serif;
 
-  font-family: 'Rubik Variable', system-ui, sans-serif;
+  font-family: 'DM Sans Variable', system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.45;
   color: var(--ink);
@@ -90,7 +96,7 @@ select {
 
 button {
   cursor: pointer;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   background: var(--paper);
   border-radius: var(--radius-s);
   padding: 6px 12px;
@@ -105,12 +111,13 @@ button:disabled {
 }
 button.primary {
   background: var(--rail);
-  border-color: var(--rail-deep);
+  border-color: var(--rail);
+  color: #fffdf7;
   font-weight: 600;
 }
 button.primary:hover:not(:disabled) {
-  background: #ffc552;
-  border-color: var(--ink);
+  background: var(--rail-deep);
+  border-color: var(--rail-deep);
 }
 button.quiet {
   background: transparent;
@@ -141,7 +148,7 @@ button.chip-button {
   width: 100%;
   text-align: left;
   margin-top: 6px;
-  background: #fff;
+  background: var(--paper);
 }
 
 .lift-presets {
@@ -152,7 +159,7 @@ button.chip-button {
 .lift-presets .preset {
   flex: 1;
   padding: 4px 8px;
-  background: #fff;
+  background: var(--paper);
 }
 .lift-presets .preset.active {
   border-color: currentColor;
@@ -173,20 +180,13 @@ button.chip-button {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-weight: 700;
-  font-size: 1.05rem;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.2rem;
   white-space: nowrap;
 }
-.brand-rail {
-  fill: none;
-  stroke: var(--rail);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-}
-.brand-ground {
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-linecap: round;
+.brand img {
+  display: block;
 }
 .name-field {
   flex: 1;
@@ -204,7 +204,7 @@ button.chip-button {
 .name-field input:hover,
 .name-field input:focus {
   border-color: var(--line);
-  background: #fff;
+  background: var(--paper);
 }
 .topbar-actions {
   margin-left: auto;
@@ -214,7 +214,7 @@ button.chip-button {
 }
 .template-picker select {
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--paper);
   border-radius: var(--radius-s);
   padding: 6px 8px;
 }
@@ -237,7 +237,8 @@ button.chip-button {
 }
 .palette-group h2,
 .panel h2 {
-  font-size: 0.95rem;
+  font-family: var(--serif);
+  font-size: 1.05rem;
   font-weight: 600;
   margin: 0 0 8px;
 }
@@ -253,13 +254,13 @@ button.chip-button {
   align-items: center;
   gap: 2px;
   padding: 8px 4px 6px;
-  background: #fff;
+  background: var(--paper);
   font-size: 0.8rem;
   font-weight: 500;
   border-radius: var(--radius-m);
 }
 .palette-item:hover {
-  background: #fff9ec;
+  background: var(--tint);
 }
 .palette-flag {
   position: absolute;
@@ -303,7 +304,7 @@ button.chip-button {
   right: 10px;
 }
 .view-buttons button {
-  background: rgba(245, 248, 250, 0.85);
+  background: rgba(255, 255, 252, 0.85);
 }
 
 .viewport-loading {
@@ -314,8 +315,8 @@ button.chip-button {
   margin: 0;
   padding: 6px 12px;
   border-radius: 6px;
-  background: rgba(245, 248, 250, 0.85);
-  color: #44566a;
+  background: rgba(255, 255, 252, 0.85);
+  color: var(--ink-soft);
   pointer-events: none;
 }
 
@@ -349,7 +350,7 @@ button.chip-button {
   border-color: var(--green);
 }
 .verdict.warn {
-  border-color: var(--rail-deep);
+  border-color: var(--accent);
 }
 .verdict.bad {
   border-color: var(--red);
@@ -408,7 +409,7 @@ button.chip-button {
   fill: var(--booklet);
 }
 .sg-lift {
-  fill: rgba(28, 43, 63, 0.08);
+  fill: rgba(23, 52, 47, 0.08);
 }
 .sg-wheels {
   fill: url(#sg-stripes);
@@ -473,7 +474,7 @@ button.chip-button {
 }
 .parts td {
   padding: 5px 4px 5px 0;
-  border-bottom: 1px solid #e3eaf0;
+  border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
 .owned {
@@ -547,7 +548,7 @@ button.chip-button {
   overflow-x: auto;
   margin: 6px 0 0;
   padding: 8px;
-  background: #fff;
+  background: var(--paper);
   border: 2px solid var(--ink);
   border-radius: var(--radius-m);
   align-items: stretch;
@@ -558,8 +559,8 @@ button.chip-button {
   flex-direction: column;
   align-items: center;
   padding: 4px 4px 2px;
-  background: #fff;
-  border-color: #e3eaf0;
+  background: var(--paper);
+  border-color: var(--line);
 }
 .strip-num {
   font-size: 0.72rem;
@@ -568,10 +569,10 @@ button.chip-button {
   color: var(--ink-soft);
 }
 .strip-item.lift {
-  background-image: repeating-linear-gradient(90deg, transparent 0 5px, rgba(28, 43, 63, 0.12) 5px 6px);
+  background-image: repeating-linear-gradient(90deg, transparent 0 5px, rgba(23, 52, 47, 0.12) 5px 6px);
 }
 .strip-item.wheels {
-  background-image: radial-gradient(circle at 50% 100%, rgba(28, 43, 63, 0.18) 0 4px, transparent 5px);
+  background-image: radial-gradient(circle at 50% 100%, rgba(23, 52, 47, 0.18) 0 4px, transparent 5px);
   background-size: 12px 8px;
   background-repeat: repeat-x;
   background-position: 0 100%;
@@ -584,7 +585,7 @@ button.chip-button {
 .strip-item.selected {
   border-color: var(--ink);
   border-width: 2px;
-  background-color: #fff9ec;
+  background-color: var(--tint);
 }
 .strip-end {
   display: flex;
@@ -688,10 +689,10 @@ button.chip-button {
   border: none;
   border-radius: 10px;
   padding: 18px 20px;
-  box-shadow: 0 18px 50px rgba(28, 43, 63, 0.3);
+  box-shadow: 0 18px 50px rgba(23, 52, 47, 0.3);
 }
 .real-coasters::backdrop {
-  background: rgba(28, 43, 63, 0.35);
+  background: rgba(23, 52, 47, 0.35);
 }
 .real-coasters header {
   display: flex;
@@ -730,7 +731,7 @@ button.chip-button {
 }
 .real-coasters li button:hover,
 .real-coasters li button:focus-visible {
-  background: rgba(28, 43, 63, 0.07);
+  background: rgba(23, 52, 47, 0.07);
 }
 .real-coasters li span {
   font-size: 13px;
@@ -751,7 +752,7 @@ button.chip-button {
   font-size: 13px;
 }
 .source-panel .problems {
-  color: #b40000;
+  color: var(--red);
 }
 
 /* Real heights against the LEGO version */
@@ -769,15 +770,15 @@ button.chip-button {
   stroke-linejoin: round;
 }
 .profile-chart path.real {
-  stroke: #8a8f98;
+  stroke: var(--ink-soft);
   stroke-dasharray: 3 2;
 }
 .profile-chart path.lego {
-  stroke: #d01012;
+  stroke: var(--rail);
   stroke-width: 2;
 }
 .profile-chart .ground {
-  stroke: #d8d8d8;
+  stroke: var(--line);
 }
 .profile-chart figcaption {
   display: flex;
@@ -792,10 +793,10 @@ button.chip-button {
   height: 0;
   margin-right: 5px;
   vertical-align: middle;
-  border-top: 2px solid #d01012;
+  border-top: 2px solid var(--rail);
 }
 .profile-chart .key.real::before {
-  border-top: 2px dashed #8a8f98;
+  border-top: 2px dashed var(--ink-soft);
 }
 .add-profile {
   display: grid;
@@ -812,7 +813,7 @@ button.chip-button {
   font: inherit;
   font-size: 13px;
   padding: 5px 6px;
-  border: 1px solid #c9c9c9;
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
   width: 100%;
   box-sizing: border-box;
@@ -829,7 +830,7 @@ button.chip-button {
 }
 .problems.small,
 .add-profile .problems {
-  color: #b40000;
+  color: var(--red);
 }
 
 /* Ride along and speed colours */
@@ -841,7 +842,7 @@ button.chip-button {
 }
 .view-buttons button[aria-pressed="true"],
 .view-buttons button[aria-pressed="true"]:hover {
-  background: #1c2b3f;
+  background: var(--ink);
   color: #fff;
 }
 .speed-legend {
@@ -849,7 +850,7 @@ button.chip-button {
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  background: rgba(245, 248, 250, 0.9);
+  background: rgba(255, 255, 252, 0.9);
   padding: 4px 8px;
   border-radius: 4px;
 }
@@ -865,7 +866,7 @@ button.chip-button {
   display: flex;
   gap: 14px;
   padding: 8px 12px;
-  background: rgba(20, 28, 40, 0.72);
+  background: rgba(23, 52, 47, 0.8);
   color: #fff;
   border-radius: 6px;
   font-variant-numeric: tabular-nums;
@@ -901,10 +902,10 @@ button.chip-button {
   border: none;
   border-radius: 10px;
   padding: 18px 20px;
-  box-shadow: 0 18px 50px rgba(28, 43, 63, 0.3);
+  box-shadow: 0 18px 50px rgba(23, 52, 47, 0.3);
 }
 .design-dialog::backdrop {
-  background: rgba(28, 43, 63, 0.35);
+  background: rgba(23, 52, 47, 0.35);
 }
 .design-dialog header {
   display: flex;
@@ -939,7 +940,7 @@ button.chip-button {
 .design-dialog input[type="number"] {
   font: inherit;
   padding: 4px 6px;
-  border: 1px solid #c9c9c9;
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
 }
 .gallery-list {
@@ -966,7 +967,7 @@ button.chip-button {
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--paper);
   cursor: pointer;
   font: inherit;
 }
@@ -995,7 +996,7 @@ button.chip-button {
   padding: 1px 8px;
   border: 1px dashed var(--ink-soft);
   border-radius: 12px;
-  background: #fff;
+  background: var(--paper);
   color: var(--ink);
   text-decoration: none;
   font-weight: 600;
@@ -1016,8 +1017,8 @@ button.chip-button {
 }
 .ride-views button[aria-pressed="true"],
 .ride-views button[aria-pressed="true"]:hover {
-  background: #fff;
-  color: #1c2b3f;
+  background: var(--paper);
+  color: var(--ink);
 }
 .colour-modes {
   display: flex;
@@ -1028,7 +1029,7 @@ button.chip-button {
   display: block;
 }
 .layout-thumb-bg {
-  fill: #e8eef2;
+  fill: var(--booklet-deep);
 }
 .design-kinds {
   grid-template-columns: repeat(4, auto);
@@ -1048,7 +1049,7 @@ button.chip-button {
   gap: 12px;
   align-items: center;
   text-align: left;
-  background: #fff;
+  background: var(--paper);
   padding: 6px;
 }
 .design-results button > span {

@@ -29,7 +29,7 @@ export function toLDraw(layout: Layout, opts: { supports?: boolean; mechanics?: 
   const lines = [
     `0 ${layout.name || 'Coaster layout'}`,
     `0 Name: ${slug(layout.name)}.ldr`,
-    '0 Author: Brick Coaster Lab',
+    '0 Author: CoasterBrickBuilder',
     withSupports
       ? withMechanics
         ? '0 // Rails, supports, lift chain with its gears, and drive wheels. The trains are not included.'

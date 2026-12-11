@@ -22,7 +22,7 @@ export function BookmarkletLink() {
       onClick={(e) => e.preventDefault()}
       title="Drag me to your bookmarks bar"
     >
-      Heights to Brick Coaster Lab
+      Heights to CoasterBrickBuilder
     </a>
   );
 }
