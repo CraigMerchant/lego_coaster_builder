@@ -91,7 +91,7 @@ See [docs/CALIBRATION.md](docs/CALIBRATION.md) for the full list and how to meas
 
 - Connector positions for 25059, 26022, 80562, 25061, 80566, 34738, 26559, 26560 and 26561 come from the LDraw part library.
 - **80564 (quarter loop) and Studio's 80566** are measured from the 10303 Studio model (see the calibration notes).
-- The friction values in the simulation are starting guesses until they're calibrated against real runs.
+- The friction values are calibrated against two filmed runs (10261 and 10303); more films of custom layouts would make them firmer.
 
 ## Credits
 

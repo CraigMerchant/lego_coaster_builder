@@ -9,7 +9,7 @@ import { type SimResult, distanceAtTime, forcesAtDistance, poseAtDistance, speed
 import { ColourLegend, rideStats, RideHud, speedColour } from './RideHud';
 import { cross, normalize, sub, type Vec3, type Transform, forwardOf, upOf, METRES_PER_LDU } from '../engine/math';
 import { useEditor } from '../store';
-import { type Model, type Models, useModels } from '../three/models';
+import { type Model, type Models, useModelStatus, useModels } from '../three/models';
 import { partOriginInLocal } from '../engine/pieces';
 import { applyPoint, compose, type Mat3 } from '../engine/math';
 import { styleOf, type StyleDef } from '../engine/style';
@@ -59,7 +59,18 @@ export function Viewport({ computed, collisions, sim }: Props) {
       </Canvas>
       <ViewButtons sim={sim} />
       <RideHud />
+      <LoadingParts />
     </div>
+  );
+}
+
+function LoadingParts() {
+  const status = useModelStatus();
+  if (status !== 'loading') return null;
+  return (
+    <p className="viewport-loading" role="status">
+      Loading LEGO parts…
+    </p>
   );
 }
 
@@ -107,6 +118,9 @@ function Scene({ computed, collisions, sim }: Props) {
     [trackColours, computed.pieces],
   );
   const models = useModels();
+  // Until the part models are in, draw no track at all rather than the simple stand-in shapes, so
+  // the layout doesn't appear once in plain tubes and then again in LEGO parts.
+  const waiting = useModelStatus() === 'loading';
   const viewVersion = useEditor((s) => s.viewVersion);
   const clashing = useMemo(
     () => new Set([...collisions.flatMap((c) => [c.a, c.b]), ...computed.badJoints.map((j) => j.index)]),
@@ -136,7 +150,7 @@ function Scene({ computed, collisions, sim }: Props) {
         fadeDistance={500}
         infiniteGrid
       />
-      {computed.pieces.map((wp) => (
+      {!waiting && computed.pieces.map((wp) => (
         <PieceMesh
           key={wp.index}
           wp={wp}
@@ -150,10 +164,10 @@ function Scene({ computed, collisions, sim }: Props) {
       ))}
       {models && <Supports computed={computed} groundY={groundY} models={models} style={style} />}
       {/* The City parks have neither: the train is pushed up by hand. */}
-      {style.lift !== 'hand' && <DriveWheels computed={computed} models={models} />}
-      {style.lift !== 'hand' && <ChainLifts computed={computed} models={models} />}
-      <Station start={computed.start} />
-      {!computed.closure.closed && <OpenEnd frame={computed.end} />}
+      {!waiting && style.lift !== 'hand' && <DriveWheels computed={computed} models={models} />}
+      {!waiting && style.lift !== 'hand' && <ChainLifts computed={computed} models={models} />}
+      {!waiting && <Station start={computed.start} />}
+      {!waiting && !computed.closure.closed && <OpenEnd frame={computed.end} />}
       {collisions.map((c) => (
         <mesh key={`${c.a}-${c.b}`} position={toV(c.point)}>
           <sphereGeometry args={[2.2, 20, 14]} />
@@ -161,8 +175,8 @@ function Scene({ computed, collisions, sim }: Props) {
         </mesh>
       ))}
       {sim.stallAt !== null && <StallMarker sim={sim} />}
-      {trackColours !== 'off' && <ColourBand sim={sim} mode={trackColours} />}
-      <Train sim={sim} closed={computed.closure.closed} models={models} style={style} elevators={elevators} />
+      {!waiting && trackColours !== 'off' && <ColourBand sim={sim} mode={trackColours} />}
+      {!waiting && <Train sim={sim} closed={computed.closure.closed} models={models} style={style} elevators={elevators} />}
     </>
   );
 }
@@ -525,14 +539,19 @@ function ChainLifts({ computed, models }: { computed: ComputedLayout; models: Mo
     });
     mesh.instanceMatrix.needsUpdate = true;
   };
-  useEffect(() => {
-    shift.current = 0;
-    loops.forEach((loop, i) => meshes.current[i] && place(loop, meshes.current[i]!));
-  }, [loops]);
+  // Links are placed on the first frame after the loops change (the meshes exist by then), and
+  // every frame while the train runs.
+  const placed = useRef<ChainLoop[] | null>(null);
   useFrame((_, dt) => {
-    if (!playing) return;
-    shift.current += (Math.min(dt, 0.05) * liftSpeed) / METRES_PER_LDU;
-    loops.forEach((loop, i) => meshes.current[i] && place(loop, meshes.current[i]!));
+    if (placed.current !== loops) shift.current = 0;
+    else if (!playing) return;
+    else shift.current += (Math.min(dt, 0.05) * liftSpeed) / METRES_PER_LDU;
+    let all = true;
+    loops.forEach((loop, i) => {
+      if (meshes.current[i]) place(loop, meshes.current[i]!);
+      else all = false;
+    });
+    if (all) placed.current = loops;
   });
 
   const gear = models?.['94925'];
@@ -791,6 +810,9 @@ function Train({ sim, closed, models, style, elevators }: TrainProps) {
     }
     const step = Math.min(dt, 0.05);
     t.current += step;
+    // A closed circuit that gets round just keeps going: the next lap starts where this one ends,
+    // with no pause at the station.
+    if (sim.completed && closed && sim.time > 0 && t.current >= sim.time) t.current -= sim.time;
     let lead = distanceAtTime(sim, t.current);
     const finished = sim.completed ? t.current >= sim.time : lead >= (sim.stallAt ?? total) - 1e-4;
     if (finished) {

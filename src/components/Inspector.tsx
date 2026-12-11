@@ -20,6 +20,11 @@ interface Props {
   suggestions: ClosureSuggestion[];
 }
 
+const LIFT_PRESETS = [
+  { label: 'Hand crank', speed: 0.06 },
+  { label: 'Motorised', speed: 0.12 },
+];
+
 const pieceName = (computed: ComputedLayout, i: number) => {
   const wp = computed.pieces[i];
   return wp ? `${i + 1} (${variantLabel(wp.variant)})` : `${i + 1}`;
@@ -249,11 +254,25 @@ export function Inspector({ computed, collisions, sim, suggestions }: Props) {
             <details className="settings">
               <summary>Friction, lift and wheel settings</summary>
               <p className="muted">
-                These are starting guesses until they're measured against real runs of 10261 and 10303.
+                Friction is matched to filmed runs of the real 10261 and 10303. Lift speed only changes the
+                ride time, never whether the train gets round.
               </p>
               <Slider label="Rolling resistance" value={params.rolling} min={0.005} max={0.08} step={0.001} onChange={(v) => setParams({ rolling: v })} />
-              <Slider label="Extra drag in curves" value={params.curveDrag} min={0} max={0.08} step={0.001} onChange={(v) => setParams({ curveDrag: v })} />
-              <Slider label="Lift speed (m/s)" value={params.liftSpeed} min={0.03} max={0.4} step={0.01} onChange={(v) => setParams({ liftSpeed: v, startSpeed: v })} />
+              <Slider label="Extra drag in curves" value={params.curveDrag} min={0} max={0.5} step={0.01} onChange={(v) => setParams({ curveDrag: v })} />
+              <div className="lift-presets" role="group" aria-label="Lift speed">
+                {LIFT_PRESETS.map((p) => (
+                  <button
+                    key={p.label}
+                    type="button"
+                    className={Math.abs(params.liftSpeed - p.speed) < 0.005 ? 'preset active' : 'preset'}
+                    aria-pressed={Math.abs(params.liftSpeed - p.speed) < 0.005}
+                    onClick={() => setParams({ liftSpeed: p.speed })}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              <Slider label="Lift speed (m/s)" value={params.liftSpeed} min={0.03} max={0.4} step={0.01} onChange={(v) => setParams({ liftSpeed: v })} />
               <Slider label="Drive wheel speed (m/s)" value={params.wheelSpeed} min={0.05} max={0.6} step={0.01} onChange={(v) => setParams({ wheelSpeed: v })} />
               <Slider label="Cars in the train" value={params.cars ?? 3} min={1} max={3} step={1} onChange={(v) => setParams({ cars: v })} />
             </details>
@@ -380,7 +399,8 @@ export function Inspector({ computed, collisions, sim, suggestions }: Props) {
 }
 
 function marginWords(m: number): string {
-  if (m < 1.3) return 'tight: small changes could stall it';
+  if (m < 1.1) return 'tight: small changes could stall it';
+  if (m < 1.5) return 'about as much as the official sets';
   if (m < 2) return 'some room to spare';
   return 'plenty of room to spare';
 }

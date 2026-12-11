@@ -41,28 +41,43 @@ Two details the instructions alone didn't make clear: the lift uses five steep p
 
 ## 2. Simulation friction
 
-Defaults in `src/engine/sim.ts`: rolling resistance 0.02, extra curve drag 0.01, lift speed 0.06 m/s (chain and elevator alike: the motor sets the speed, whatever speed the train arrives at). These are guesses.
+Defaults in `src/engine/sim.ts`, calibrated on 11 December 2026 against filmed runs (below):
+
+- **Rolling resistance 0.02**, times the load on the wheels. The 10303 station rolls the train out to the elevator on about a 5% slope, so straight-track resistance can't be much higher.
+- **Curve drag 0.3**, times the *sideways* load only (v² × sideways curvature / g). This is the flanges rubbing in flat curves, and it's where most of the speed goes: each 90° curve costs a fast train about half its kinetic energy. Loops and dips press the wheels onto the rail instead, which counts as rolling load, not curve drag.
+- **Lift speed 0.06 m/s** for hand cranking; **0.12 m/s** with a Power Functions or Powered Up motor (the *Motorised* preset). Lift speed changes only the ride time, never whether the train gets round.
+- **Elevator push 0.5 m/s**: the spinning tyre in the 10303 carriage shoves the train off at the top in well under a second.
+
+Two observations can't fully separate rolling resistance from curve drag: rolling 0.05 with curve drag 0.15 fits the 10261 film about as well, but then the 10303 station couldn't roll the train out. More films of custom layouts would pin it down.
 
 ### Method
 
-1. Film 10261 and 10303 running at 60 fps or more from the side, with a ruler in the frame. YouTube videos of the sets work for a first pass.
-2. Note the time the train takes between two clear points (for example the crest and the bottom of the first drop, and the entry and exit of the loop).
-3. Build the same section in the app and compare the simulated times and speeds.
-4. Adjust the two friction values until the simulated section times are within about 10%.
-5. Test on at least three custom layouts built in real bricks, including one designed to stall just short of a crest. The app should predict the stall.
+1. Find a video with a fixed camera that shows the whole ride (handheld videos that follow the train are only good to about ±0.5 s).
+2. Step through it frame by frame and note when the train passes clear points: lift top, release, the bottom of a drop, a crest, arrival in the station.
+3. Compare with the time between the same pieces in the app (`simulate` returns speeds per sample).
+4. Adjust the two friction values until both sets fit, then check that every template still gets round.
 
-Record each measurement here with the date and the set, so the values can be traced.
+### Measurements
 
-| Date | Set / layout | Section | Measured | Simulated | Notes |
+| Date | Set | Section | Filmed | Simulated (before → after) | Source |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+| 2026-12-11 | 10261 | Chain lift | ≈5.5 s (motor) | 12 s at hand-crank speed; 6 s with *Motorised* | [Run on 1](https://www.youtube.com/watch?v=QLw9m8TGuUI), fixed camera, two trains |
+| 2026-12-11 | 10261 | Drive-wheel turn at the top | ≈2.4 s | 3.1 s | same |
+| 2026-12-11 | 10261 | Release to the far crest | ≈0.75 s | 0.5 → 0.6 s | same |
+| 2026-12-11 | 10261 | Far crest to the station | ≈3.9 s | 1.6 → 3.5 s | same |
+| 2026-12-11 | 10261 | Through the station on drive wheels | ≈2.8 s | 2.9 s | same |
+| 2026-12-11 | 10303 | Elevator | ≈6.8 s | 15 s at hand-crank speed | [Short](https://www.youtube.com/watch?v=Y9_9qwzVubg), handheld |
+| 2026-12-11 | 10303 | Off the carriage | < 0.5 s | 2.2 → 0.3 s | same |
+| 2026-12-11 | 10303 | Carriage to the station | ≈2.4–2.9 s | 1.9 → 2.9 s | same |
 
-Note: with the default friction, 10261 only just gets from the station to the foot of the lift at the default drive-wheel speed. Reviewers of the real set report the same thing, so it's a useful first calibration point.
+The real 10261 nearly stops over the far crest. With the old friction the app said it had 2.7× friction to spare; now it says about 1.5×.
+
+What changed in the layouts: several starter and "famous" templates no longer got round with the calibrated friction. They now finish on drive wheels (as the real sets' stations do), and Revolution and The Big One were simplified further (see their descriptions).
 
 ## 3. Known simplifications
 
-- The train is treated as a single point. Real trains crest hills more slowly, because part of the train is still climbing while the front descends.
 - Wheel load uses the size of the curve load, not its direction. That's fine for flat curves and dips, but it slightly overstates friction over crests.
+- On a closed circuit, the cars behind the front at the start sit on the last pieces of the track; on an open one they're counted at the start point.
 - Supports are estimated as one column per joint and aren't drawn brick by brick.
 
 ## Cross-tie heights (chain lift)

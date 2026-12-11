@@ -144,6 +144,21 @@ button.chip-button {
   background: #fff;
 }
 
+.lift-presets {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 2px;
+}
+.lift-presets .preset {
+  flex: 1;
+  padding: 4px 8px;
+  background: #fff;
+}
+.lift-presets .preset.active {
+  border-color: currentColor;
+  font-weight: 600;
+}
+
 /* ---- Top bar --------------------------------------------------------------------------- */
 
 .topbar {
@@ -289,6 +304,19 @@ button.chip-button {
 }
 .view-buttons button {
   background: rgba(245, 248, 250, 0.85);
+}
+
+.viewport-loading {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(245, 248, 250, 0.85);
+  color: #44566a;
+  pointer-events: none;
 }
 
 /* ---- Inspector ------------------------------------------------------------------------- */

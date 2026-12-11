@@ -3,6 +3,7 @@ import { computeLayout, type PlacedPiece } from './layout';
 import { DEFAULT_PARAMS, forcesAtDistance, G, simulate } from './sim';
 import { METRES_PER_LDU } from './math';
 import { TEMPLATES } from './templates';
+import { styleOf } from './style';
 const TEMPLATES_LIFT_DROP = TEMPLATES.find((t) => t.id === 'lift-drop')!.layout.pieces;
 
 const P = (piece: PlacedPiece['piece'], reversed = false, lift = false): PlacedPiece => ({ piece, reversed, lift });
@@ -18,8 +19,9 @@ const liftAndDrop: PlacedPiece[] = [
   P('curve90'),
   P('curve90'),
   ...Array.from({ length: 10 }, () => P('straight8')),
-  P('curve90'),
-  P('curve90'),
+  // The U-turn back into the lift is on drive wheels, as at the stations of the real sets.
+  { piece: 'curve90', reversed: false, wheels: true },
+  { piece: 'curve90', reversed: false, wheels: true },
 ];
 
 describe('simulation', () => {
@@ -136,5 +138,49 @@ describe('simulation', () => {
     let most = 0;
     for (const smp of r.samples) most = Math.max(most, forcesAtDistance(r, smp.s).vertical);
     expect(most).toBeGreaterThan(1.3);
+  });
+
+  describe('calibrated against filmed runs of the real sets (docs/CALIBRATION.md)', () => {
+    const timeline = (id: string, extra: Partial<typeof DEFAULT_PARAMS> = {}) => {
+      const t = TEMPLATES.find((x) => x.id === id)!;
+      const r = simulate(computeLayout(t.layout), { ...DEFAULT_PARAMS, ...extra, carSpacing: styleOf(t.layout.style).carSpacing });
+      const start: Record<number, number> = {};
+      let T = 0;
+      for (let i = 0; i < r.samples.length; i++) {
+        if (i > 0) T += (r.samples[i].s - r.samples[i - 1].s) / Math.max(1e-6, (r.speeds[i] + r.speeds[i - 1]) / 2);
+        start[r.samples[i].piece] ??= T;
+      }
+      return { r, start, end: T };
+    };
+
+    it('10261: the first drop and the run back take about as long as filmed', () => {
+      const { r, start, end } = timeline('official-10261');
+      expect(r.completed).toBe(true);
+      // Filmed: release to the far crest about 0.75 s, far crest to the station about 3.9 s.
+      expect(start[24] - start[18]).toBeGreaterThan(0.5);
+      expect(start[24] - start[18]).toBeLessThan(0.9);
+      expect(end - start[24]).toBeGreaterThan(3);
+      expect(end - start[24]).toBeLessThan(4.5);
+      // The real train crawls over the far crest: it gets round, but without much to spare.
+      expect(r.frictionMargin!).toBeLessThan(2);
+    });
+
+    it('10303: the carriage shoves the train off, and it is back at the station in about 2.5 s', () => {
+      const { r, start, end } = timeline('official-10303');
+      expect(r.completed).toBe(true);
+      expect(start[4] - start[3]).toBeLessThan(0.8);
+      expect(end - start[3]).toBeGreaterThan(2.2);
+      expect(end - start[3]).toBeLessThan(3.4);
+    });
+
+    it('lift speed changes the ride time but never whether it gets round', () => {
+      for (const id of ['official-10261', 'official-10303', 'lift-drop', 'tight-loop']) {
+        const slow = timeline(id, { liftSpeed: 0.06 });
+        const fast = timeline(id, { liftSpeed: 0.12 });
+        expect(slow.r.completed, id).toBe(true);
+        expect(fast.r.completed, id).toBe(true);
+        expect(fast.r.time, id).toBeLessThan(slow.r.time);
+      }
+    });
   });
 });

@@ -1,7 +1,9 @@
 // One-dimensional run simulation: the train is treated as a point moving along the centreline.
 // Speed comes from energy: height lost becomes speed, minus rolling resistance that grows with
 // the load on the wheels (gravity plus the extra load in curves, dips and loops).
-// The friction values are placeholders until calibrated against filmed runs of real sets.
+// Friction is calibrated against filmed runs of the real sets (docs/CALIBRATION.md): a fixed-camera
+// video of 10261 and a handheld one of 10303. Straight-track rolling resistance is low (the 10303
+// station rolls out on a 2% slope); most of the loss is flange rubbing in flat curves.
 
 import type { ComputedLayout } from './layout';
 import { METRES_PER_LDU, type Vec3 } from './math';
@@ -13,10 +15,13 @@ export interface SimParams {
   rolling: number;
   /** Extra friction per unit of sideways/centripetal load, from wheel flanges rubbing in curves. */
   curveDrag: number;
-  /** Chain lift and elevator speed, m/s. */
+  /** Chain lift and elevator speed, m/s. Hand cranking is about 0.06; the Power Functions/Powered Up
+   * motor runs the 10261 chain and the 10303 elevator at about 0.12. */
   liftSpeed: number;
   /** Surface speed of the drive wheels, m/s. The wheels speed up a slow train and brake a fast one. */
   wheelSpeed: number;
+  /** Speed the elevator carriage's spinning tyre pushes the train off at the top, m/s. */
+  elevatorPush?: number;
   /** Speed leaving the station when the first piece is not a lift, m/s. */
   startSpeed: number;
   /** Cars in the train. The run follows the whole train: its weight is spread over its length. */
@@ -27,9 +32,10 @@ export interface SimParams {
 
 export const DEFAULT_PARAMS: SimParams = {
   rolling: 0.02,
-  curveDrag: 0.01,
+  curveDrag: 0.3,
   liftSpeed: 0.06,
   wheelSpeed: 0.25,
+  elevatorPush: 0.5,
   startSpeed: 0.12,
   cars: 3,
   carSpacing: 120,
@@ -53,6 +59,8 @@ export interface TrackSample {
   up: Vec3;
   /** Normal (towards the centre of curvature) times curvature, 1/m — used for wheel load. */
   curveVec: Vec3;
+  /** Sideways part of the curvature (across the track, in the plane of the rails), 1/m. */
+  lateral: number;
   /** World position, LDU. */
   p: Vec3;
 }
@@ -124,6 +132,7 @@ export function buildTrack(computed: ComputedLayout): TrackSample[] {
       curvature,
       up: pts[i].up,
       curveVec,
+      lateral: 0,
       p: pts[i].p,
     });
   }
@@ -132,7 +141,19 @@ export function buildTrack(computed: ComputedLayout): TrackSample[] {
     smp.curvature = 0;
     smp.curveVec = [0, 0, 0];
   }
-  return smoothCurvature(samples);
+  const smoothed = smoothCurvature(samples);
+  // Sideways curvature: the part of the curvature vector across the track, along tangent × up.
+  for (let i = 0; i < smoothed.length; i++) {
+    const a = smoothed[Math.max(0, i - 1)].p;
+    const b = smoothed[Math.min(smoothed.length - 1, i + 1)].p;
+    const t: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const u = smoothed[i].up;
+    const side: Vec3 = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]];
+    const len = Math.hypot(...side);
+    const c = smoothed[i].curveVec;
+    smoothed[i].lateral = len > 1e-9 ? Math.abs((c[0] * side[0] + c[1] * side[1] + c[2] * side[2]) / len) : 0;
+  }
+  return smoothed;
 }
 
 /** Joints between pieces create kinks that read as huge curvature; average over a short window. */
@@ -172,19 +193,46 @@ function trainView(samples: TrackSample[], params: SimParams) {
   const y = new Float64Array(n);
   const lift: boolean[] = [];
   const wheels: boolean[] = [];
+  const elevator: boolean[] = [];
   let j = 0; // index of the sample just before a car's position, per car (they only move forward)
   const idx = offsets.map(() => 0);
+  // On a closed circuit the cars behind the front at the start are on the last pieces, not piled up
+  // at the start point.
+  const first = samples[0]?.p;
+  const last = samples[n - 1]?.p;
+  const total = n ? samples[n - 1].s - samples[0].s : 0;
+  const closed = n > 2 && total > 0 && Math.hypot(first[0] - last[0], first[1] - last[1], first[2] - last[2]) < 8;
+  const wrapIdx = offsets.map(() => 0);
+  const atWrapped = (k: number, s: number) => {
+    let w = wrapIdx[k];
+    while (w < n - 2 && samples[w + 1].s <= s) w++;
+    wrapIdx[k] = w;
+    const a = samples[w];
+    const b = samples[w + 1];
+    const u = (s - a.s) / (b.s - a.s || 1);
+    return { y: a.y + (b.y - a.y) * u, a };
+  };
   for (let i = 0; i < n; i++) {
     const s0 = samples[i].s;
     let sumY = 0;
     let onLift = samples[i].lift || !!samples[i].elevator;
     let onWheels = samples[i].wheels;
+    let onElevator = !!samples[i].elevator;
     for (let k = 0; k < cars; k++) {
       const s = s0 - offsets[k];
+      if (s <= samples[0].s && closed && s + total > samples[0].s) {
+        const w = atWrapped(k, s + total);
+        sumY += w.y;
+        onLift ||= w.a.lift || !!w.a.elevator;
+        onWheels ||= w.a.wheels;
+        onElevator ||= !!w.a.elevator;
+        continue;
+      }
       if (s <= samples[0].s) {
         sumY += samples[0].y;
         onLift ||= samples[0].lift || !!samples[0].elevator;
         onWheels ||= samples[0].wheels;
+        onElevator ||= !!samples[0].elevator;
         continue;
       }
       j = idx[k];
@@ -196,12 +244,14 @@ function trainView(samples: TrackSample[], params: SimParams) {
       sumY += a.y + (b.y - a.y) * u;
       onLift ||= a.lift || !!a.elevator;
       onWheels ||= a.wheels;
+      onElevator ||= !!a.elevator;
     }
     y[i] = sumY / cars;
     lift.push(onLift);
     wheels.push(!onLift && onWheels);
+    elevator.push(onElevator);
   }
-  return { y, lift, wheels };
+  return { y, lift, wheels, elevator };
 }
 
 function run(samples: TrackSample[], params: SimParams, frictionScale: number): RunOutcome {
@@ -222,8 +272,10 @@ function run(samples: TrackSample[], params: SimParams, frictionScale: number): 
     }
     if (train.lift[i]) {
       // The chain (or the lift carriage) grabs the train and moves it at the motor's speed, whatever
-      // speed it arrived at. It can't coast up faster.
-      const vNew = params.liftSpeed;
+      // speed it arrived at. It can't coast up faster. At the top of an elevator the carriage's tyre
+      // shoves the train off: once the front has left the carriage, the rest follows at push speed.
+      const pushed = train.elevator[i] && !b.elevator && !b.lift;
+      const vNew = pushed ? Math.max(params.liftSpeed, params.elevatorPush ?? params.liftSpeed) : params.liftSpeed;
       time += ds / Math.max(1e-6, (v + vNew) / 2);
       v = vNew;
       speeds[i] = v;
@@ -244,7 +296,9 @@ function run(samples: TrackSample[], params: SimParams, frictionScale: number): 
     const load = Math.hypot(gravLoad, curveLoad);
     maxG = Math.max(maxG, load);
     const mu = params.rolling * frictionScale;
-    const extra = params.curveDrag * frictionScale * curveLoad;
+    // Flange rubbing comes from sideways load only: in a loop or dip the curve pushes the wheels
+    // onto the rail (already counted in the rolling load), not into the flanges.
+    const extra = params.curveDrag * frictionScale * ((v * v * a.lateral) / G);
     const dy = train.y[i] - train.y[i - 1];
     const v2 = v * v - 2 * G * dy - 2 * G * (mu * load + extra) * ds;
     if (v2 <= 0) {

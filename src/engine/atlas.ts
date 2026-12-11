@@ -1239,6 +1239,9 @@ function fitProfile(
       i = j - 1;
     } else {
       energy -= lossOf(plan[i]);
+      // Flange rubbing in a flat curve takes a share of the speed, not a fixed amount: about half
+      // of the train's kinetic energy goes in each 90° curve (sim.ts, curve drag).
+      if (plan[i] === "L" || plan[i] === "R") energy = Math.min(energy, target[i] + (energy - target[i]) * 0.5);
       ceiling.push(i < 2 ? 0 : Math.max(0, Math.floor(energy)));
     }
   }
@@ -1681,7 +1684,7 @@ export function fromPlan(
       null;
     // Find the highest carry the train gets round with (wheels added where it stalls), then
     // sort out crossings once, for that one.
-    for (const carry of [1, 0.85, 0.7, 0.55]) {
+    for (const carry of [1, 0.85, 0.7, 0.55, 0.4]) {
       const f = fitProfile(plan, kind, profile, unitsPerMetre, carry);
       if (!f) continue;
       roles = f.roles;

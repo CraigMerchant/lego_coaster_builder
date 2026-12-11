@@ -81,20 +81,43 @@ async function load(): Promise<Models> {
   return loaded;
 }
 
-/** The models, or null until they've loaded. If they fail to load the viewport keeps its simple shapes. */
+type Status = 'loading' | 'ready' | 'failed';
+let status: Status = 'loading';
+const listeners = new Set<() => void>();
+
+/** Starts loading the part models (once). Called at start-up, before the first render. */
+export function preloadModels(): Promise<Models | null> {
+  loading ??= load();
+  return loading.then(
+    (m) => {
+      status = 'ready';
+      listeners.forEach((f) => f());
+      return m;
+    },
+    (err) => {
+      console.warn('Part models failed to load; using simple shapes.', err);
+      status = 'failed';
+      listeners.forEach((f) => f());
+      return null;
+    },
+  );
+}
+
+/** The models, or null until they've loaded (or if they failed: the viewport then uses simple shapes). */
 export function useModels(): Models | null {
-  const [models, setModels] = useState<Models | null>(loaded);
+  return useModelStatus() === 'ready' ? loaded : null;
+}
+
+/** Whether the part models are still loading, ready, or failed. */
+export function useModelStatus(): Status {
+  const [, rerender] = useState(0);
   useEffect(() => {
-    if (loaded) return;
-    let live = true;
-    loading ??= load();
-    loading.then(
-      (m) => live && setModels(m),
-      (err) => console.warn('Part models failed to load; using simple shapes.', err),
-    );
+    const f = () => rerender((n) => n + 1);
+    listeners.add(f);
+    void preloadModels();
     return () => {
-      live = false;
+      listeners.delete(f);
     };
   }, []);
-  return models;
+  return status;
 }
